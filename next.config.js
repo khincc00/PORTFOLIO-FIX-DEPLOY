@@ -22,8 +22,18 @@ module.exports = {
   // Subdomain audiohub.khincreator.com juga HTML statis (public/audiohub/index.html). Ditaruh di beforeFiles
   // supaya menang melawan app/page.tsx pada alamat "/" di host tersebut
   async rewrites() {
+    // tiktokrun.khincreator.com diteruskan (proxy) ke server aplikasi overlay di bootkeep.
+    // URL origin server diambil dari env BOOTKEEP_TIKTOKRUN_ORIGIN, contoh: https://namaapp.bootkeep.xxx
+    // Kalau env belum diisi, rewrite ini dilewati.
+    const tiktokrunOrigin = (process.env.BOOTKEEP_TIKTOKRUN_ORIGIN || '').replace(/\/+$/, '')
+    const tiktokrunRewrites = tiktokrunOrigin
+      ? [
+          { source: '/:path*', has: [{ type: 'host', value: 'tiktokrun.khincreator.com' }], destination: `${tiktokrunOrigin}/:path*` },
+        ]
+      : []
     return {
       beforeFiles: [
+        ...tiktokrunRewrites,
         { source: '/', has: [{ type: 'host', value: 'audiohub.khincreator.com' }], destination: '/audiohub/index.html' },
         { source: '/', has: [{ type: 'host', value: 'webcamsetting.khincreator.com' }], destination: '/webcamsetting/index.html' },
       ],
