@@ -64,7 +64,7 @@ export default async function DownloadPage() {
         </h1>
         <p>
           Installer resmi Khincc Studio untuk macOS dan Windows. Beberapa produk memerlukan license key — dapatkan
-          lewat <Link href="/toko">Toko</Link>.
+          lewat <Link href="/#contact">kontak social media saya</Link>.
         </p>
         {groups && groups.length > 0 && (
           <nav className="dl-jump" aria-label="Kategori">
