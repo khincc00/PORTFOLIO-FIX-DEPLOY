@@ -4,6 +4,7 @@
  *
  * Release baru di github.com/khincc00/apps-plugin otomatis muncul di website,
  * paling lama 10 menit setelah dibuat (lihat `revalidate`). Tidak perlu edit kode.
+ * Supaya langsung muncul: POST /api/revalidate/downloads (lihat route itu), atau webhook GitHub ke URL yang sama.
  * Token GitHub opsional (DOWNLOADS_GITHUB_TOKEN); tanpa token, batas GitHub 60 permintaan/jam per server,
  * cukup karena hasilnya di-cache.
  */
