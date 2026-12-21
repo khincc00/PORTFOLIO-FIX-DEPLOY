@@ -112,13 +112,40 @@ export function buildDailyNewsRow(item: DailyNewsItem, index: number, dateKey: s
     slug: `${dateKey}-${base}`,
     excerpt: item.summary,
     content: body + source,
-    cover_image: null,
+    cover_image: null as string | null, // diisi route setelah gambar disimpan
     category: item.category || 'Update',
     tags: item.tags || [],
     status: 'published' as const,
     published_at: publishedAt,
     updated_at: publishedAt,
   }
+}
+
+/**
+ * Cari gambar utama halaman dari meta og:image (atau twitter:image) dalam HTML sumber.
+ * Hanya menerima link https. Mengembalikan null kalau tidak ada.
+ */
+export function extractOgImage(html: string, baseUrl: string): string | null {
+  const tags = html.match(/<meta\s[^>]*>/gi) || []
+  // og:image lebih diutamakan daripada twitter:image
+  const og: string[] = []
+  const twitter: string[] = []
+  for (const tag of tags) {
+    const key = tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase()
+    const content = tag.match(/content\s*=\s*["']([^"']+)["']/i)?.[1]
+    if (!content) continue
+    if (key === 'og:image' || key === 'og:image:secure_url') og.push(content.replace(/&amp;/g, '&'))
+    else if (key === 'twitter:image') twitter.push(content.replace(/&amp;/g, '&'))
+  }
+  for (const c of [...og, ...twitter]) {
+    try {
+      const u = new URL(c, baseUrl)
+      if (u.protocol === 'https:') return u.toString()
+    } catch {
+      // abaikan link yang tidak valid
+    }
+  }
+  return null
 }
 
 /** Tanggal YYYY-MM-DD menurut zona WITA (Asia/Makassar, UTC+8). */
