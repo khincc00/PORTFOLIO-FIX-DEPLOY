@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { buildDailyNewsRow, validateDailyNews, witaDateKey } from '@/lib/news-daily'
+import { buildDailyNewsRow, extractOgImage, validateDailyNews, witaDateKey } from '@/lib/news-daily'
+
+describe('extractOgImage', () => {
+  it('mengambil og:image dan mengubah link relatif jadi absolut', () => {
+    const html = '<head><meta name="twitter:image" content="https://x.test/tw.png"><meta property="og:image" content="/img/cover.jpg?a=1&amp;b=2"></head>'
+    expect(extractOgImage(html, 'https://site.test/post')).toBe('https://site.test/img/cover.jpg?a=1&b=2')
+  })
+
+  it('memakai twitter:image kalau og:image tidak ada, dan menolak http', () => {
+    expect(extractOgImage('<meta name="twitter:image" content="https://x.test/t.png">', 'https://a.test')).toBe('https://x.test/t.png')
+    expect(extractOgImage('<meta property="og:image" content="http://x.test/a.png">', 'https://a.test')).toBeNull()
+    expect(extractOgImage('<p>tidak ada</p>', 'https://a.test')).toBeNull()
+  })
+})
 
 const valid = {
   title: 'Model AI baru rilis <b>hari ini</b>',
