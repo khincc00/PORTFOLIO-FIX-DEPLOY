@@ -59,6 +59,7 @@ const en = {
   'hero.cv': 'Download CV',
   'hero.shop': 'Shop',
   'nav.shop': 'Shop',
+  'nav.download': 'Download',
 
   // Berita: sorotan di beranda & halaman /berita
   'news.live': 'Latest from the Journal',
@@ -296,6 +297,7 @@ const id: Record<DictKey, string> = {
   'hero.cv': 'Unduh CV',
   'hero.shop': 'Toko',
   'nav.shop': 'Toko',
+  'nav.download': 'Unduh',
 
   'news.live': 'Terbaru dari Jurnal',
   'news.viewAll': 'Buka jurnal ↗',
