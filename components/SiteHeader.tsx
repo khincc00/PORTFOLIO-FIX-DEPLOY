@@ -19,6 +19,7 @@ const links: { key: DictKey; href: string }[] = [
   { key: 'nav.news', href: '/berita' },
   { key: 'nav.community', href: '/komunitas' },
   { key: 'nav.shop', href: '/toko' },
+  { key: 'nav.download', href: '/download' },
   { key: 'nav.contact', href: '#contact' },
 ]
 

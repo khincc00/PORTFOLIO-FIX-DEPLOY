@@ -1,0 +1,167 @@
+/* Halaman download publik (/download). Memakai variabel warna dari app/globals.css (--paper, --ink, --muted, --line, --accent),
+   jadi mode malam ikut otomatis. */
+.dl-head {
+  padding-top: 72px;
+  padding-bottom: 20px;
+}
+.dl-head h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  margin: 18px 0 0;
+}
+.dl-head h1 span {
+  color: var(--accent);
+}
+.dl-head > p:not(.eyebrow) {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 520px;
+  margin-top: 18px;
+}
+.dl-head > p a,
+.dl-empty a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dl-head > p a:hover,
+.dl-empty a:hover {
+  color: var(--accent);
+}
+.dl-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.dl-jump a {
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 14px;
+  color: var(--muted);
+  transition: all 0.2s ease;
+}
+.dl-jump a:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.dl-group {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 8vw;
+  scroll-margin-top: 80px;
+}
+.dl-group:last-child {
+  padding-bottom: 96px;
+}
+.dl-group-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 56px 0 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 80px;
+}
+.dl-group-title span {
+  color: var(--accent);
+  margin-right: 6px;
+}
+.dl-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.dl-card {
+  border: 1px solid var(--line);
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dl-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dl-card h3 {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  margin: 0;
+}
+.dl-version {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.dl-platform {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+.dl-files {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.dl-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 30px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.dl-button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.dl-size {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.dl-notes {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 14px;
+  align-self: flex-start;
+}
+.dl-notes:hover {
+  color: var(--accent);
+}
+.dl-empty {
+  padding: 24px 8vw 96px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .dl-group {
+    padding: 0 22px;
+  }
+  .dl-group-title {
+    margin-top: 40px;
+  }
+  .dl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
