@@ -125,9 +125,42 @@ export function toDownloadItem(release: GithubRelease): DownloadItem {
   }
 }
 
-// Ubah daftar release jadi kelompok: semua Apps dulu, lalu Plugins; di dalamnya urut nama
+// Bandingkan dua versi "1.10.0" vs "1.9.2" secara numerik. Hasil > 0 bila a lebih baru.
+export function compareVersions(a: string | null, b: string | null): number {
+  const pa = (a || '0').split(/[.\-]/).map((p) => parseInt(p, 10) || 0)
+  const pb = (b || '0').split(/[.\-]/).map((p) => parseInt(p, 10) || 0)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0)
+    if (diff !== 0) return diff
+  }
+  return 0
+}
+
+// Hanya simpan versi terbaru tiap produk (produk = kategori + judul tanpa versi)
+export function keepLatestPerProduct(items: DownloadItem[]): DownloadItem[] {
+  const latest = new Map<string, DownloadItem>()
+  for (const item of items) {
+    const key = `${item.kind}|${item.category}|${item.title}`
+    const current = latest.get(key)
+    if (!current) {
+      latest.set(key, item)
+      continue
+    }
+    const newer =
+      compareVersions(item.version, current.version) > 0 ||
+      (compareVersions(item.version, current.version) === 0 &&
+        (item.publishedAt || '') > (current.publishedAt || ''))
+    if (newer) latest.set(key, item)
+  }
+  return [...latest.values()]
+}
+
+// Ubah daftar release jadi kelompok: semua Apps dulu, lalu Plugins; di dalamnya urut nama.
+// Tiap produk hanya tampil sekali, dengan versi terbaru.
 export function groupDownloads(releases: GithubRelease[]): DownloadGroup[] {
-  const items = releases.filter((r) => !r.draft && !r.prerelease && r.assets.length > 0).map(toDownloadItem)
+  const items = keepLatestPerProduct(
+    releases.filter((r) => !r.draft && !r.prerelease && r.assets.length > 0).map(toDownloadItem),
+  )
   const groups = new Map<string, DownloadGroup>()
   for (const item of items) {
     const key = `${item.kind}|${item.category}`

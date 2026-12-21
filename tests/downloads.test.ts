@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectOs, formatSize, groupDownloads, toDownloadItem, versionFromTag, type GithubRelease } from "@/lib/downloads";
+import { compareVersions, detectOs, formatSize, groupDownloads, toDownloadItem, versionFromTag, type GithubRelease } from "@/lib/downloads";
 
 const release = (over: Partial<GithubRelease>): GithubRelease => ({
   tag_name: "mg-pro-comp-v1.0.0",
@@ -76,6 +76,38 @@ describe("groupDownloads", () => {
     ]);
     expect(groups.map((g) => `${g.kind}:${g.label}`)).toEqual(["app:Audio", "plugin:Audio (MG Designs)"]);
     expect(groups[0].items[0].title).toBe("Khin Voice");
+  });
+});
+
+describe("groupDownloads versi terbaru", () => {
+  it("hanya menampilkan versi terbaru tiap produk, termasuk urutan angka 1.10 > 1.9", () => {
+    const groups = groupDownloads([
+      release({ tag_name: "mg-eq-v1.0.0", name: "MG EQ 1.0.0", body: "**Kategori:** App · Audio" }),
+      release({ tag_name: "mg-eq-v1.9.0", name: "MG EQ 1.9.0", body: "**Kategori:** App · Audio" }),
+      release({ tag_name: "mg-eq-v1.10.0", name: "MG EQ 1.10.0", body: "**Kategori:** App · Audio" }),
+      release({ tag_name: "mg-eq-v1.2.0", name: "MG EQ 1.2.0", body: "**Kategori:** App · Audio" }),
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].items).toHaveLength(1);
+    expect(groups[0].items[0].version).toBe("1.10.0");
+  });
+
+  it("tetap menampilkan produk yang berbeda", () => {
+    const groups = groupDownloads([
+      release({ tag_name: "a-v2.0.0", name: "Alpha 2.0.0", body: "**Kategori:** App · Audio" }),
+      release({ tag_name: "a-v1.0.0", name: "Alpha 1.0.0", body: "**Kategori:** App · Audio" }),
+      release({ tag_name: "b-v1.0.0", name: "Beta 1.0.0", body: "**Kategori:** App · Audio" }),
+    ]);
+    const items = groups.flatMap((g) => g.items).map((i) => `${i.title} ${i.version}`);
+    expect(items.sort()).toEqual(["Alpha 2.0.0", "Beta 1.0.0"]);
+  });
+});
+
+describe("compareVersions", () => {
+  it("membandingkan secara numerik per bagian", () => {
+    expect(compareVersions("1.10.0", "1.9.2")).toBeGreaterThan(0);
+    expect(compareVersions("2.0", "2.0.0")).toBe(0);
+    expect(compareVersions("0.4.1", "1.0.0")).toBeLessThan(0);
   });
 });
 
