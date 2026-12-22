@@ -25,7 +25,7 @@ export type GithubRelease = {
   assets: GithubAsset[]
 }
 
-export type DownloadOs = 'macos' | 'windows' | 'obs' | 'other'
+export type DownloadOs = 'macos' | 'windows' | 'android' | 'obs' | 'other'
 
 export type DownloadFile = {
   name: string
@@ -65,13 +65,14 @@ export function versionFromTag(tag: string): string | null {
 export function detectOs(fileName: string): DownloadOs {
   const n = fileName.toLowerCase()
   if (n.endsWith('.lua')) return 'obs'
+  if (n.endsWith('.apk')) return 'android'
   if (/win/.test(n) || n.endsWith('.exe')) return 'windows'
   if (/mac/.test(n) || n.endsWith('.dmg') || n.endsWith('.pkg')) return 'macos'
   return 'other'
 }
 
-const OS_LABEL: Record<DownloadOs, string> = { macos: 'macOS', windows: 'Windows', obs: 'OBS Script', other: 'File' }
-const OS_ORDER: DownloadOs[] = ['macos', 'windows', 'obs', 'other']
+const OS_LABEL: Record<DownloadOs, string> = { macos: 'macOS', windows: 'Windows', android: 'Android', obs: 'OBS Script', other: 'File' }
+const OS_ORDER: DownloadOs[] = ['macos', 'windows', 'android', 'obs', 'other']
 
 // GitHub mengganti spasi di nama file jadi titik: "MG.PRO.COMP-1.0.0-Windows.zip"
 const extOf = (name: string) => {
