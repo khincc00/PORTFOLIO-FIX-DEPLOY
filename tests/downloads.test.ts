@@ -28,6 +28,7 @@ describe("detectOs", () => {
     expect(detectOs("RIMA-Plugins-Mac-Installer-2.0.0.pkg")).toBe("macos");
     expect(detectOs("RIMA-Plugins-Windows-Setup-2.0.0.exe")).toBe("windows");
     expect(detectOs("reference_color.lua")).toBe("obs");
+    expect(detectOs("VirtualLaunchpad-1.1.0-Android.apk")).toBe("android");
   });
 });
 
