@@ -156,7 +156,7 @@ function drawBld(g, b) {
   B(g, INK, dx - 1, by - 29, 20, 29); B(g, b.id === 'gym' ? '#e8435a' : '#8b5a38', dx, by - 28, 18, 28); B(g, b.id === 'kos' ? '#a8683c' : '#bfe0e6', dx + 3, by - 25, 12, 13); B(g, '#f4c430', dx + 14, by - 11, 2, 2);
   if (b.id === 'gym') { win(x + 8, 44, 0, 0); B(g, INK, x + 12, 84, 14, 3); B(g, INK, x + 11, 80, 3, 11); B(g, INK, x + 24, 80, 3, 11); }
 }
-function drawHalte(g) { const x = 57 * TS, by = 7 * TS; B(g, '#7fb87a', x - 6, 24, 120, by - 24); for (let i = 0; i < 20; i++) B(g, '#67a565', x - 4 + (i * 37) % 110, 28 + (i * 23) % 60, 3, 1); B(g, INK, x + 2, 58, 82, 9); B(g, '#e8435a', x + 3, 59, 80, 7); B(g, '#ef7f8f', x + 3, 59, 80, 2); B(g, INK, x + 5, 67, 3, 45); B(g, INK, x + 78, 67, 3, 45); B(g, '#cfe6ea', x + 10, 72, 66, 26); B(g, '#e9f6f8', x + 14, 74, 3, 22); B(g, INK, x + 18, 94, 48, 5); B(g, '#d9a05b', x + 19, 95, 46, 3); B(g, INK, x + 22, 99, 3, 11); B(g, INK, x + 60, 99, 3, 11); ptxt(g, 'HALTE MELATI', x + 20, 60, '#fffaf0'); B(g, '#fffaf0', x + 50, 76, 18, 14); B(g, '#3f7fc4', x + 52, 78, 14, 3); B(g, '#8b8590', x + 52, 83, 11, 1); B(g, '#8b8590', x + 52, 86, 13, 1); }
+function drawHalte(g, nama = 'HALTE MELATI') { const x = 57 * TS, by = 7 * TS; B(g, '#7fb87a', x - 6, 24, 120, by - 24); for (let i = 0; i < 20; i++) B(g, '#67a565', x - 4 + (i * 37) % 110, 28 + (i * 23) % 60, 3, 1); B(g, INK, x + 2, 58, 82, 9); B(g, '#e8435a', x + 3, 59, 80, 7); B(g, '#ef7f8f', x + 3, 59, 80, 2); B(g, INK, x + 5, 67, 3, 45); B(g, INK, x + 78, 67, 3, 45); B(g, '#cfe6ea', x + 10, 72, 66, 26); B(g, '#e9f6f8', x + 14, 74, 3, 22); B(g, INK, x + 18, 94, 48, 5); B(g, '#d9a05b', x + 19, 95, 46, 3); B(g, INK, x + 22, 99, 3, 11); B(g, INK, x + 60, 99, 3, 11); ptxt(g, nama, x + 20, 60, '#fffaf0'); B(g, '#fffaf0', x + 50, 76, 18, 14); B(g, '#3f7fc4', x + 52, 78, 14, 3); B(g, '#8b8590', x + 52, 83, 11, 1); B(g, '#8b8590', x + 52, 86, 13, 1); }
 
 /* ---------- Peta ---------- */
 const O = (t, x, y, w = 1, h = 1, e = {}) => ({ t, x, y, w, h, solid: 1, ...e });
@@ -191,19 +191,21 @@ function floorTile(g, x, y, a, b, kind) {
 }
 function buildBg(id) {
   const m = MAPS[id], c = mkc(m.w * 16, m.h * 16), g = c.getContext('2d');
-  if (id === 'jalan') {
+  if (m.wisata) { lukisWisata(id, g, c); return c; }
+  if (m.toko) {
     B(g, '#9ed3dc', 0, 0, c.width, 112); for (let i = 0; i < 70; i++) { const h = 14 + (i * 37) % 22; B(g, '#7fb9a8', i * 16, 112 - h - 60, 16, h + 60); B(g, '#93c9b4', i * 16 + 2, 112 - h - 60, 8, 3); }
-    BLD.forEach(b => drawBld(g, b)); drawHalte(g);
-    for (let x = 0; x < m.w; x++) { [7, 8].forEach(y => floorTile(g, x, y, '#e6cfb4', '#cdb294', 'ubin')); floorTile(g, x, 13, '#e6cfb4', '#cdb294', 'ubin'); [14, 15].forEach(y => { B(g, '#6fae68', x * 16, y * 16, 16, 16); for (let i = 0; i < 4; i++) B(g, i % 2 ? '#87c27a' : '#5a9857', x * 16 + (i * 5 + x * 3 + y) % 15, y * 16 + (i * 7 + x * 5) % 14, 1, 2); if ((x * 7 + y) % 9 === 0) { B(g, '#fff', x * 16 + 6, y * 16 + 8, 3, 1); B(g, '#fff', x * 16 + 7, y * 16 + 7, 1, 3); B(g, '#f4c430', x * 16 + 7, y * 16 + 8); } }); }
+    m.toko.forEach(b => (b.mw ? drawMewah : drawBld)(g, b)); drawHalte(g, id === 'plaza' ? 'HALTE MAHAKAM' : undefined);
+    for (let x = 0; x < m.w; x++) { [7, 8].forEach(y => id === 'plaza' ? floorTile(g, x, y, '#e4e2e6', '#c5c2cc', 'ubin') : floorTile(g, x, y, '#e6cfb4', '#cdb294', 'ubin')); floorTile(g, x, 13, '#e6cfb4', '#cdb294', 'ubin'); [14, 15].forEach(y => { B(g, '#6fae68', x * 16, y * 16, 16, 16); for (let i = 0; i < 4; i++) B(g, i % 2 ? '#87c27a' : '#5a9857', x * 16 + (i * 5 + x * 3 + y) % 15, y * 16 + (i * 7 + x * 5) % 14, 1, 2); if ((x * 7 + y) % 9 === 0) { B(g, '#fff', x * 16 + 6, y * 16 + 8, 3, 1); B(g, '#fff', x * 16 + 7, y * 16 + 7, 1, 3); B(g, '#f4c430', x * 16 + 7, y * 16 + 8); } }); }
     B(g, '#6b6678', 0, 144, c.width, 64); B(g, '#4e495c', 0, 144, c.width, 3); B(g, '#f2e6d0', 0, 141, c.width, 3); B(g, '#f2e6d0', 0, 206, c.width, 3); for (let i = 0; i < 260; i++) B(g, i % 2 ? '#767184' : '#605b6d', (i * 71) % c.width, 148 + (i * 29) % 56, 2, 1); for (let x = 0; x < c.width; x += 28) B(g, '#f4e2b0', x, 174, 14, 2);
     [19, 45].forEach(x => { for (let i = 0; i < 6; i++) B(g, '#f2e6d0', x * 16 + 4, 148 + i * 10, 34, 5); });
     return c;
   }
   const DL = { tegel: ['#d98a5f', '#f0c08a', 'tegel'], kayu: ['#c08a5a', '#c99566', 'kayu'], keramik: ['#f2f0ec', '#d4d6da', 'ubin'], teraso: ['#ddd6cc', '#c4bcb2', 'teraso'], karpet: ['#8f8aa0', '#a09bb0', 'karpet'] };
-  const K = id === 'kos' ? [{ w: '#8ec7b8', f: ['#d98a5f', '#f0c08a', 'tegel'] }, { w: '#a9c4e4', f: ['#e6d8c0', '#d3c0a2', 'ubin'] }, { w: '#f0dcc8', f: ['#c08a5a', '#c99566', 'kayu'] }][S.kos] : { w: '#f0c9a0' }; if (id === 'kos') { if (S.deco.cat) K.w = S.deco.cat; if (S.deco.lantai) K.f = DL[S.deco.lantai]; }
+  const K = id === 'kos' ? [{ w: '#8ec7b8', f: ['#d98a5f', '#f0c08a', 'tegel'] }, { w: '#a9c4e4', f: ['#e6d8c0', '#d3c0a2', 'ubin'] }, { w: '#f0dcc8', f: ['#c08a5a', '#c99566', 'kayu'] }][Math.min(2, S.kos)] : id === 'apart' ? (S.kos > 3 ? { w: '#4a5568', f: ['#cdb8a0', '#d8c6b0', 'kayu'] } : { w: '#d9d2c6', f: ['#b98f66', '#c49b72', 'kayu'] }) : { w: '#f0c9a0' }; if (id === 'kos' || id === 'apart') { if (S.deco.cat) K.w = S.deco.cat; if (S.deco.lantai) K.f = DL[S.deco.lantai]; }
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     let f = K.f || ['#e2b98a', '#dcae7c', 'kayu'];
     if (id === 'kantor') { if (x < 11 && y < 9) f = ['#7fb3a8', '#8dbfb4', 'karpet']; else if (x > 23 && y < 9) f = ['#d8a5a8', '#e2b4b4', 'karpet']; else if (x > 11 && x < 23 && y < 9) f = ['#f3ddd0', '#e6c8b8', 'ubin']; else if (x < 13 && y > 9) f = ['#7ea3cc', '#8eb1d6', 'karpet']; else if (x > 20 && y > 9 && y < 16) f = ['#a893c4', '#b5a2ce', 'karpet']; else if (x > 22 && y > 15) f = ['#fdf3df', '#8fd0c0', 'tegel']; }
+    if (id === 'apart' && !S.deco.lantai) { if (x < 7 && y > 8) f = ['#e9e6e2', '#cfcac6', 'ubin']; else if (x > 18 && y < 6) f = ['#6a6688', '#77739a', 'karpet']; else if (x < 8 && y < 7) f = ['#a9b8c4', '#b7c5d0', 'karpet']; else if (x > 20 && y > 9) f = ['#dfe8ea', '#b9c8cc', 'ubin']; }
     floorTile(g, x, y, ...f);
   }
   const W = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && m.walls.some(w => x >= w[0] && y >= w[1] && x < w[0] + w[2] && y < w[1] + w[3]);

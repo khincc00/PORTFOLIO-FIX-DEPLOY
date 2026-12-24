@@ -63,7 +63,7 @@ const Git = (() => {
     const a = split(line.trim()), c = a[0]; if (!c) return { out: [] };
     const cwd = S.cwd, R = (out, min = 1, ev) => ({ out: [].concat(out), min, ev });
     switch (c) {
-      case 'help': return R([o('Perintah yang jalan di sini:'), o('  pwd  ls  cd  cat  clear  code .'), o('  git clone | status | diff | log | branch | checkout -b | switch'), o('  git add | commit -m "..." | push | pull | merge | restore'), o('  npm install  npm run dev')], 0);
+      case 'help': return R([o('Perintah yang jalan di sini:'), o('  pwd  ls  cd  cat  clear  code .'), o('  git clone | status | diff | log | branch | checkout -b | switch'), o('  git add | commit -m "..." | push | pull | merge | restore'), o('  git show <kode> | revert <kode>'), o('  npm install  npm run dev  npm test')], 0);
       case 'pwd': return R(o('/Users/' + user() + cwd.slice(1)));
       case 'whoami': return R(o(user()));
       case 'echo': return R(o(a.slice(1).join(' ')));
@@ -182,7 +182,14 @@ const Git = (() => {
         l.index = cp(m.files); cur.push(...ahead(src, cur), mk(m.files, `Merge ${lab} ke ${l.head}`, S.name)); return R([o("Merge made by the 'ort' strategy.", 'ok')], 3, 'files');
       }
       case 'diff': { const st = a.includes('--staged') || a.includes('--cached'), A = st ? head : l.index, B = st ? l.index : l.work, fs = changed(A, B); return R(fs.length ? fs.flatMap(f => [o('diff --git a/' + f + ' b/' + f, 'dir'), ...diffLines(A[f], B[f]).map(([k, t]) => o(k + t, k === '+' ? 'ok' : k === '-' ? 'err' : ''))]) : tips('Tidak ada perbedaan.')); }
-      case 'log': return R([...cur].reverse().slice(0, 10).map(id => o(id + '  ' + g.commits[id].msg + '  (' + g.commits[id].who + ')')));
+      case 'ac': if (!bakat('ac')) return R([o("git: 'ac' is not a git command. See 'git --help'.", 'err'), tips('Alias ini terbuka kalau skill Git-mu mencapai 25.')]); { const p = git(['git', 'add', '.'], R), q = git(['git', 'commit', '-m', a[2] || ''], R); return { ...q, out: [...p.out, ...q.out] }; }
+      case 'show': { const c = Object.values(g.commits).find(x => cur.includes(x.id) && a[2] && x.id.startsWith(a[2])) || g.commits[last(cur)], i = cur.indexOf(c.id), A = i > 0 ? g.commits[cur[i - 1]].files : {}; return R([o('commit ' + c.id), o('Author: ' + c.who), o('    ' + c.msg), ...changed(A, c.files).flatMap(f => [o('--- ' + f, 'dim'), ...diffLines(A[f], c.files[f]).slice(0, 26).map(([k, t]) => o(k + ' ' + t, k === '+' ? 'ok' : k === '-' ? 'err' : ''))])]); }
+      case 'revert': {
+        if (!a[2]) return R([o('fatal: empty commit set passed', 'err'), tips('Sebutkan kode commit-nya. Lihat di git log.')]); if (dirty() || l.merging) return R([o('error: your local changes would be overwritten by revert.', 'err'), tips('Commit atau pulihkan dulu perubahanmu.')]); const id = a[2] === 'HEAD' ? last(cur) : cur.find(x => x.startsWith(a[2])); if (!id || a[2].length < 4 && a[2] !== 'HEAD') return R(o('fatal: bad revision ' + a[2], 'err')); const i = cur.indexOf(id); if (i < 1) return R(o('error: commit ini tidak punya induk', 'err'));
+        const A = g.commits[id].files, O = g.commits[cur[i - 1]].files, F = cp(head), bad = []; for (const f of changed(O, A)) { const r = diff3(A[f] || '', head[f] || '', O[f] || '', 'HEAD', 'induk ' + id); F[f] = r.text; if (r.bad) bad.push(f); if (O[f] === undefined && !r.bad) delete F[f]; } if (bad.length) return R([o('error: could not revert ' + id, 'err'), tips('Perubahan sesudahnya menyentuh baris yang sama.')]);
+        cur.push(mk(F, `Revert "${g.commits[id].msg}"`, S.name)); l.index = cp(F); l.work = cp(F); return R([o(`[${l.head} ${last(cur)}] Revert "${g.commits[id].msg}"`, 'ok'), tips('Commit baru dibuat, isinya kebalikan dari ' + id + '. Tinggal push.')], 2, 'files');
+      }
+      case 'log': if (l) S.tk && (S.tk.lihat = 1); return R([...cur].reverse().slice(0, 10).map(id => o(id + '  ' + g.commits[id].msg + '  (' + g.commits[id].who + ')')));
       case 'restore': { const st = a.includes('--staged'), f = a.filter(x => !x.startsWith('-'))[2]; const fs = f === '.' ? Object.keys(l.work) : [f]; if (!fs.every(x => l.work[x] !== undefined)) return R(o(`error: pathspec '${f || ''}' did not match any file(s)`, 'err')); fs.forEach(x => st ? l.index[x] = head[x] : l.work[x] = l.index[x]); return R([], 1, 'files'); }
       case 'stash': case 'rebase': case 'reset': return R(tips(`git ${s} dipelajari di bab berikutnya. Untuk sekarang, commit dulu saja.`), 0);
       default: return R([o(`git: '${s}' is not a git command. See 'git --help'.`, 'err'), tips('Cek ejaannya, atau ketik help.')]);
