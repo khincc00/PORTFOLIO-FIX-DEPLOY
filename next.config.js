@@ -29,6 +29,8 @@ module.exports = {
       ],
       afterFiles: [
         { source: '/games', destination: '/games/index.html' },
+        // Game Hello World Front End (statis). css/js dicari lewat <base href> di dalam index.html-nya
+        { source: '/games/hello-world-front-end', destination: '/games/hello-world-front-end/index.html' },
         { source: '/proluth', destination: '/proluth/index.html' },
       ],
     }

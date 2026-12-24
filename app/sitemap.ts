@@ -22,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteConfig.url}/komunitas`, lastModified: latest, changeFrequency: 'daily', priority: 0.6 },
     { url: `${siteConfig.url}/toko`, lastModified: latest, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteConfig.url}/download`, lastModified: latest, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${siteConfig.url}/games`, lastModified: latest, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${siteConfig.url}/games/hello-world-front-end`, lastModified: latest, changeFrequency: 'monthly', priority: 0.6 },
     // Satu entri untuk setiap berita yang sudah terbit
     ...news.map((post) => ({
       url: `${siteConfig.url}/berita/${post.slug}`,

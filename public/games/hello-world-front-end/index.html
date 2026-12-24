@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello World Front End</title>
+<base href="/games/hello-world-front-end/">
+<meta name="description" content="Simulasi hidup pixel art tentang anak magang frontend: atur energi dan uang, lalu kerjakan tiket lewat Terminal, Git, dan VS Code tiruan. Main gratis di browser.">
+<meta name="theme-color" content="#2a1a2e">
+<link rel="canonical" href="https://khincreator.com/games/hello-world-front-end">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232a1a2e' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f4c430' d='M2 7h2v2H2zM4 5h2v2H4zM4 9h2v2H4zM12 7h2v2h-2zM10 5h2v2h-2zM10 9h2v2h-2z'/%3E%3Cpath fill='%23d7324a' d='M7 4h2v8H7z'/%3E%3C/svg%3E">
+<meta property="og:title" content="Hello World Front End | Khincc Studio">
+<meta property="og:description" content="Kos sempit, laptop kentang, mimpi besar. Simulasi hidup pixel art tentang anak magang frontend.">
+<meta property="og:url" content="https://khincreator.com/games/hello-world-front-end">
+<meta property="og:image" content="https://khincreator.com/work/hello-world-front-end.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="muat">Menyalakan kota...</div>
+<canvas id="cv" aria-label="Dunia game"></canvas>
+
+<section id="title" hidden>
+  <h1>Hello World<br>Front End</h1>
+  <form id="newform" class="sisi">
+    <p>Kos sempit, laptop kentang, mimpi besar. Hari pertama magangmu dimulai Senin.</p>
+    <div class="atas"><canvas class="pv" width="40" height="32"></canvas><div class="nama"><label for="nm">Nama kamu</label><input id="nm" maxlength="12" autocomplete="off" placeholder="Raka"></div></div>
+    <div id="looks"></div>
+    <div id="buat" class="pil" hidden></div>
+    <div class="row"><button class="btn main" id="start" type="submit">Mulai hari pertama</button><button class="btn" id="cont" type="button" hidden>Lanjutkan</button><button class="btn" id="ubah" type="button">Ubah detail karakter</button></div>
+  </form>
+</section>
+
+<div id="hud" hidden>
+  <div id="stat">
+    <div id="clock"><b id="hh"></b><span id="dd"></span></div>
+    <div id="cash"></div>
+    <div class="bar" id="b-energy"><span>Energy</span><i><u></u></i></div>
+    <div class="bar" id="b-focus"><span>Focus</span><i><u></u></i></div>
+    <div class="bar" id="b-mood"><span>Mood</span><i><u></u></i></div>
+  </div>
+  <div id="goal"><span id="goaltext"></span></div>
+  <div id="hudbtn"><button class="btn sm" id="bphone">HP</button><button class="btn sm" id="bmenu">Menu</button></div>
+</div>
+<button id="prompt" hidden></button>
+<div id="stick" hidden><i></i></div>
+<div id="balon" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="lap" hidden></div>
+<div id="modal" hidden><div class="panel" role="dialog" aria-modal="true"></div></div>
+<div id="dlg" hidden><canvas width="176" height="176"></canvas><div class="say"><b></b><small></small><p aria-live="polite"></p><div class="opts"></div></div></div>
+<div id="fade"><p></p></div>
+
+<script src="js/data.js"></script>
+<script src="js/git.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/laptop.js"></script>
+<script src="js/hantu.js"></script>
+<script src="js/warga.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
