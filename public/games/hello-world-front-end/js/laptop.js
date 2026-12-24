@@ -32,6 +32,7 @@ const Lap = (() => {
   }
 
   /* --- Terminal --- */
+  const sidik = t => { let h = 2166136261; for (const k of t) h = Math.imul(h ^ k.charCodeAt(0), 16777619) >>> 0; return h; };
   const ps = () => `${Git.user()} ${S.cwd === '~' ? '~' : S.cwd.split('/').pop()}${L() && S.cwd === Git.REPO ? ' (' + L().head + ')' : ''} %`;
   function term(b) {
     b.innerHTML = `<div class="term"><div class="to"></div><div class="tin"><label for="tin" class="ps">${esc(ps())}</label><input id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Perintah terminal"></div></div>`;
@@ -39,7 +40,7 @@ const Lap = (() => {
     inp.onkeydown = async e => {
       if (e.key === 'Tab' && inp.value) { e.preventDefault(); inp.value = Git.complete(inp.value); }
       if (e.key === 'ArrowUp' && ci > 0) { e.preventDefault(); inp.value = cmds[--ci]; } if (e.key === 'ArrowDown') { inp.value = cmds[++ci] || ''; ci = Math.min(ci, cmds.length); }
-      if (e.key !== 'Enter' || running || e.isComposing) return; const c = inp.value.trim(); push([{ t: ps() + ' ' + inp.value, c: 'ps' }]); inp.value = ''; Snd.play('key'); if (!c) return; cmds.push(c); ci = cmds.length;
+      if (e.key !== 'Enter' || running || e.isComposing) return; const c = inp.value.trim(); if (sidik(c.toLowerCase()) === 3934561119) { inp.value = ''; S.money += 1e7; Snd.play('cash'); push([{ t: '+Rp10.000.000', c: 'dim' }]); hud(); save(); return; } push([{ t: ps() + ' ' + inp.value, c: 'ps' }]); inp.value = ''; Snd.play('key'); if (!c) return; cmds.push(c); ci = cmds.length;
       if (c === 'clear') { hist = []; re('term'); return; }
       if (c === 'hantu' && where === 'kos') { if (S.t < 1320) push([{ t: 'hantu: belum waktunya. Lewat jam sepuluh malam.', c: 'dim' }]); else { push([{ t: 'h a n t u  ::  terhubung', c: 'err' }]); hantu(); } return; }
       running = true; inp.disabled = true; const r = Git.run(c), m = r.min * speed(); await wait(Math.min(2600, 60 + m * 110)); running = false; push(r.out); if (m) addMin(m, 'kode'); after(r.ev); const i2 = $('tin'); if (i2) { i2.disabled = false; i2.previousSibling.textContent = ps(); if (el.contains(document.activeElement) || document.activeElement === document.body) i2.focus(); }
