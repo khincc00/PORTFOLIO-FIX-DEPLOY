@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lumbung Kota Tirta</title>
+<meta name="claude:search" content="Game simulasi hacking berbahasa Indonesia bergaya Robin Hood. Pemain memakai simulasi nmap, msfconsole, john, ssh, dan mysql untuk menyusup ke bank, korporasi, dan kartel rekaan, lalu membagikan uangnya ke warga kampung tepi sungai yang ikut berubah. Tampilan desktop dengan jendela, catatan tugas kuning, dan dock di atas kampung senja. Mirip Hacknet atau Uplink, hacking simulator game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2a1a2e;--paper:#fffaf0;--teal:#2f8f83;--red:#d7324a;--yel:#f4c430;--mute:#6b5a70;--line:#d9ccd8;--sky:#0f4a55;--px:"Pixelify Sans","Trebuchet MS",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#3a2540;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.btn{min-height:44px;padding:8px 16px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px/1.2 Figtree,system-ui,sans-serif;box-shadow:0 4px 0 var(--ink);border-radius:0}
+.btn:hover{background:#fff0c4}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--red);color:#fff}.btn.main:hover{background:#b92439}
+.btn:disabled{background:#e4dce4;color:#6b5a70;cursor:not-allowed;box-shadow:none;transform:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#title{position:fixed;inset:0;z-index:20;background:var(--sky);overflow:auto}
+#title .art{position:absolute;inset:0;overflow:hidden}
+#title .art svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(100%,900px);height:56%;overflow:visible}
+#title .box{position:relative;padding:clamp(20px,5vh,56px) max(5vw,18px)}
+#title h1{font:700 clamp(54px,9vw,112px)/.88 var(--px);color:var(--paper);text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink),-4px 4px 0 var(--ink),0 9px 0 var(--red)}
+#startform{width:min(430px,100%);margin-top:22px;padding:16px;background:var(--paper);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+#startform p{margin-bottom:10px}#startform label{font-weight:700}
+#handle{display:block;width:100%;height:46px;margin:4px 0 14px;padding:0 12px;border:3px solid var(--ink);background:#fff;font-size:16px;font-weight:400}
+.row2{display:flex;flex-wrap:wrap;gap:10px}
+#title small{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);padding:10px max(5vw,18px);font-size:14px}
+</style>
+<section id="title">
+  <div class="art" id="art0"></div>
+  <div class="box">
+    <h1>Lumbung</h1>
+    <form id="startform">
+      <p>Kota Tirta dijarah dari atas: bank, korporasi, dan kartel. Ambil yang mereka curi, lalu nyalakan lagi lampu Kampung Muara.</p>
+      <label for="handle">Nama sandimu</label><input id="handle" maxlength="14" value="jagat" autocomplete="off" spellcheck="false">
+      <div class="row2"><button class="btn main" id="btnNew">Mulai dari malam pertama</button><button class="btn" id="btnCont" type="button" hidden>Lanjutkan</button></div>
+    </form>
+    <small>Semua lembaga, alamat, alat, dan celah di game ini rekaan. Meretas sistem nyata tanpa izin adalah tindak pidana.</small>
+  </div>
+</section>
+
+<style>
+#game{height:100%;display:flex;flex-direction:column;position:relative;background:#0d4450;font-size:15px}
+#game.kelabu{background:#3d4144}
+#scene{position:absolute;inset:0;overflow:hidden}#scene svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(100%,900px);height:60%;overflow:visible}
+.mb{position:relative;display:flex;align-items:center;gap:2px 16px;min-height:38px;padding:2px 12px;background:rgba(255,250,240,.95);font-size:14px;white-space:nowrap;flex:none}
+.mb b{font-weight:700}.mb span strong{font-variant-numeric:tabular-nums}.mb .sp{flex:1}
+.mb button{height:30px;border:0;background:var(--ink);color:#fff;padding:0 12px;font-size:14px;border-radius:4px}.mb button:hover{background:#4d3354}
+#trace{display:flex;gap:8px;align-items:center;padding:2px 8px;border-radius:4px}
+#trace i{display:block;width:96px;height:11px;border:2px solid var(--ink);background:#e4dce4}#trace u{display:block;height:100%;width:0;background:var(--teal);transition:width .25s linear}
+#trace.hot{background:var(--red);color:#fff}#trace.hot u{background:var(--yel)}
+.desk{position:relative;flex:1;min-height:0;display:flex;gap:10px;padding:10px 10px 0}
+.win{display:flex;flex-direction:column;min-height:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(20,8,24,.45)}
+#term{flex:1.5}#side{flex:1}
+.tb{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;background:#e9e4ea;font:600 13px Figtree,system-ui,sans-serif;flex:none}
+.tb i{flex:none;width:12px;height:12px;border-radius:50%;background:#f0655a}.tb i+i{background:#f2bd42}.tb i+i+i{background:#5bc152}
+.tb span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb button{height:28px;border:0;border-radius:5px;background:transparent;font-size:13px;font-weight:600;padding:0 9px}.tb button:hover{background:#d5ccd8}
+#side .tb{padding-right:60px}
+#scr{flex:1;min-height:0;overflow:auto;padding:10px 14px 14px;background:var(--ink);color:#f1e6ee;font:13px/1.55 var(--mono);font-variant-ligatures:none;cursor:text}
+#out{overflow-wrap:anywhere;white-space:pre-wrap}
+#out .c{color:#f4d06a}#out .d{color:#b9a6bd}#out .e{color:#ff8f8f}#out .g{color:#8fe3a8}#out .h{color:#fff;font-weight:700}
+.pr .u{color:#8fe3a8;font-weight:700}.pr .w{color:#8fd2ee;font-weight:700}.pr .rt{color:#ff8f8f;font-weight:700}.pr .ul{text-decoration:underline}
+#cmdf{display:flex;align-items:baseline}#cmdf label{flex:none;white-space:pre;max-width:78%;overflow:hidden}
+#cmd{flex:1;background:transparent;border:0;outline:0;padding:0;height:24px;font:inherit;color:#fff;caret-color:#fff;caret-shape:block}
+#cmd.hide{color:transparent}#cmdf.wait{opacity:0;height:0;overflow:hidden}
+.note{width:262px;flex:none;align-self:flex-start;max-height:100%;overflow:auto;padding:14px;border-radius:10px;background:#fff3bf;box-shadow:0 10px 30px rgba(20,8,24,.35)}
+.note h3{margin:0 0 4px;font:700 22px/1.1 var(--px)}.note small{font-size:14px;font-weight:700;color:#7a4a12}.note p{margin:6px 0}
+.note ol{margin:10px 0;padding:0;list-style:none}.note li{position:relative;padding:4px 0 4px 26px;line-height:1.35}
+.note li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border:2px solid var(--ink);background:#fff}
+.note .hint{font-size:14px;line-height:1.45;border-top:2px dashed #dcb94a;padding-top:8px;margin-top:10px}.note code{font:13px var(--mono);background:rgba(42,26,46,.1);padding:1px 4px;overflow-wrap:anywhere;font-variant-ligatures:none}.note .hb{display:block;border:0;background:none;padding:4px 0;min-height:30px;font-size:13px;color:#6f4a14;text-decoration:underline}
+.note li.ok{color:#6f6348;text-decoration:line-through}.note li.ok::before{background:var(--teal)}.note li.now{font-weight:700}.note li.now::before{background:var(--red)}
+.dock{position:relative;display:flex;justify-content:center;gap:6px;padding:8px;flex:none}
+.dock button{position:relative;display:grid;justify-items:center;gap:2px;min-width:70px;padding:5px 6px;border:0;border-radius:10px;background:rgba(42,26,46,.72);color:#fff;font-size:13px;font-weight:600}
+.dock button:hover{background:rgba(42,26,46,.92)}.dock button[aria-pressed=true]{background:rgba(255,250,240,.96);color:var(--ink)}
+.dock i{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font:700 15px var(--mono);color:#fff}
+.dock em{position:absolute;right:8px;top:2px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 13px/20px Figtree,sans-serif;border:0}
+.dock .only-s{display:none}
+.duo .only-1{display:none}
+.solo #term{flex:1}.solo #side{flex:1}.solo .off{display:none}
+.max #side,.max .note{display:none}
+@media(max-width:860px){
+ .note{position:fixed;z-index:4;left:10px;right:10px;top:84px;bottom:auto;max-height:70vh;width:auto;display:none}.note.show{display:block}
+ .dock{overflow-x:auto;justify-content:flex-start}.dock button{flex:none}.dock .only-s{display:grid}
+ .desk{padding:6px 6px 0}#btnMax,#os,#sClock,#btnSnd,#kpc{display:none}#scr{padding:8px 10px}#cmd{font-size:16px}
+ .mb{flex-wrap:wrap;padding:3px 10px;font-size:14px}.mb .sp{display:none}#trace{flex:1 0 170px;padding:2px 0}#trace i{flex:1;width:auto}#trace.hot{padding:2px 8px}
+}
+#panel{flex:1;min-height:0;overflow:auto;padding:16px;background:var(--paper)}
+#panel h2{font:700 25px/1.1 var(--px);margin-bottom:6px}
+#panel h3{font:700 17px/1.25 Figtree,sans-serif}
+#panel p{max-width:62ch;text-wrap:pretty}
+#panel .row{padding:12px 0;border-top:2px solid var(--line);margin-top:10px}#panel .row+.row{margin-top:0}
+#panel .row p{margin:3px 0 9px}
+#panel .m{font-size:15px;color:var(--mute)}
+#panel .done{color:#1c6b60;font-weight:700}#panel .late{color:#b92439;font-weight:700}
+#panel details{border-top:2px solid var(--line)}
+#panel summary{cursor:pointer;padding:9px 0;min-height:44px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}#panel summary::-webkit-details-marker{display:none}
+#panel summary span{color:var(--mute);font-size:14px}#panel summary i{font-style:normal}#panel summary b{grid-column:1/-1;font-weight:400}#panel summary.new i,#panel summary.new b{font-weight:700}#panel summary:hover{background:#fff0c4}
+#panel details p{white-space:pre-wrap;margin-bottom:12px}
+#panel dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:7px 12px;margin:10px 0}
+#panel dt{font:700 13px/1.7 var(--mono);overflow-wrap:anywhere}#panel dd{margin:0;overflow-wrap:anywhere}
+#panel .kp{display:block;margin:-16px -16px 14px;border-bottom:3px solid var(--ink);overflow:hidden;background:var(--sky)}#panel .kp svg{display:block;width:100%;aspect-ratio:1200/330;overflow:visible}
+#net{width:100%;height:auto;background:var(--ink);border:3px solid var(--ink);margin:10px 0;font:17px Figtree,sans-serif}
+#ov{position:fixed;inset:0;z-index:25;background:rgba(42,26,46,.6);display:grid;place-items:center;padding:12px}
+#ov .card{width:min(600px,100%);max-height:92vh;overflow:auto;padding:20px;background:var(--paper);border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+#ov h2{font:700 32px/1.05 var(--px);margin-bottom:10px}#ov p{white-space:pre-line;margin-bottom:14px}
+#ov textarea{width:100%;font:16px/1.5 var(--mono);background:var(--ink);color:#f1e6ee;border:0;padding:10px;margin-bottom:12px;resize:vertical}
+#ov .b{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<main id="game" hidden>
+  <div id="scene"></div>
+  <header class="mb">
+    <b id="os">LumbungOS</b>
+    <span>Malam <strong id="sDay"></strong></span><span>Kas <strong id="sCash"></strong></span>
+    <span>Dicurigai <strong id="sHeat"></strong></span><span id="kpc">Kepercayaan <strong id="sTrust"></strong></span>
+    <span class="sp"></span>
+    <div id="trace"><span id="tLab">Offline</span><i><u id="tBar"></u></i><strong id="tPct">0%</strong></div>
+    <button id="btnSnd" aria-pressed="false">Suara mati</button><button id="btnMenu">Menu</button><b id="sClock"></b>
+  </header>
+  <div class="desk" id="work">
+    <section class="win" id="term" aria-label="Terminal">
+      <div class="tb"><i></i><i></i><i></i><span id="ttl">Terminal</span><button id="btnMax" aria-pressed="false">Perbesar</button></div>
+      <div id="scr"><div id="out" role="log"></div>
+      <form id="cmdf"><label for="cmd" id="prompt" class="pr"></label><input id="cmd" aria-label="Perintah" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></form></div>
+    </section>
+    <section class="win" id="side"><div class="tb"><i></i><i></i><i></i><span id="ttl2"></span></div><div id="panel"></div></section>
+    <aside class="note" id="note"></aside>
+  </div>
+  <nav class="dock" id="dock" aria-label="Aplikasi"></nav>
+</main>
+<div id="ov" hidden role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script>
+/* ================= DATA CERITA ================= */
+const MISI=[
+{id:'pinjol',nama:'KilatDana',dom:'kilatdana.example',jenis:'Pinjol ilegal',rate:.15,entry:['203.0.113.10'],nada:[0,3,7,10],root:110,bpm:84,
+ brief:['Nenek Sulur','Target pertama: KilatDana',`Nak {n},
+
+Kau tahu kenapa Bu Ratmi menjual kompornya? Ia pinjam dua juta di KilatDana. Sekarang tagihannya sebelas juta, dan penagihnya mengirim foto cucunya.
+
+Portal mereka ada di 203.0.113.10, domainnya kilatdana.example. Begini cara kerja kita: periksa versi layanannya, cocokkan dengan basis celah, lalu masuk sebagai pengguna biasa. Dari situ cari tugas terjadwal yang izinnya ceroboh supaya kau jadi admin. Salin tabel akunnya, lalu KELUAR. Pecahkan sandinya di rumah, saat tak ada yang melacakmu.
+
+Orang selalu memakai hidupnya sendiri sebagai sandi. Unggahan mereka akan memberitahumu.
+
+Setelah punya akun server kas, masuk lagi, ambil labanya, dan hapus buku utangnya kalau sempat.
+
+Tiga aturan Lumbung:
+1. Uang baru aman setelah kau keluar. Kalau terlacak, semuanya hilang.
+2. Hapus baris log milikmu, hanya milikmu. Log yang bolong sama mencurigakannya.
+3. Jangan pernah ambil uang orang kecil.
+
+Sulur`],
+ langkah:[['Petakan portal',s=>s.h['203.0.113.10']?.probed],
+  ['Tembus portal',s=>(s.h['203.0.113.10']?.a||0)>=1],
+  ['Naik ke hak admin',s=>(s.h['203.0.113.10']?.a||0)>=2],
+  ['Pecahkan satu sandi',s=>s.hash.some(h=>h.m===s.mi&&h.p)],
+  ['Masuk ke server kas',s=>(s.h['203.0.113.22']?.a||0)>=2],
+  ['Tarik laba KilatDana',s=>s.taken['KD-01']],
+  ['Keluar tanpa jejak',s=>s.rest]]},
+{id:'bank',nama:'Bank Cakrawala',dom:'cakrawala.example',jenis:'Bank swasta',rate:.17,entry:['172.20.4.1'],nada:[0,2,7,9],root:98,bpm:72,
+ brief:['Nenek Sulur','Bank Cakrawala dan biaya siluman',`Kerja bagus, {n}.
+
+Uang KilatDana ternyata disimpan di Bank Cakrawala. Bank yang sama memotong seribu lima ratus rupiah dari tiap rekening, tiap bulan, tanpa keterangan. Kecil? Kalikan sejuta nasabah.
+
+Gerbang cabangnya 172.20.4.1, domainnya cakrawala.example, dijaga firewall. Salinan aturannya kutaruh di folder loot-mu. Baca dari atas: aturan pertama yang cocok yang menang. Hanya ada satu kombinasi segmen dan port yang lolos.
+
+Waspadai server yang terlalu terbuka. Server sungguhan sudah lama hidup dan dikenal tetangganya. Umpan tidak.
+
+Hati-hati di dalam. Nama rekening di sana disamarkan. Baca dulu dokumennya sebelum menarik apa pun, karena sebagian adalah tabungan orang biasa.
+
+Sulur`],
+ langkah:[['Lewati firewall cabang',s=>s.h['172.20.4.1']?.fwok],
+  ['Kuasai gerbang',s=>(s.h['172.20.4.1']?.a||0)>=2],
+  ['Masuk ke komputer teller',s=>(s.h['172.20.4.15']?.a||0)>=2],
+  ['Baca memo auditor',s=>s.dec['/audit/memo.gpg']],
+  ['Masuk ke server inti',s=>(s.h['172.20.4.99']?.a||0)>=2],
+  ['Tarik dana siluman',s=>s.taken['CB-9000']],
+  ['Keluar tanpa jejak',s=>s.rest]]},
+{id:'baja',nama:'PT Rimba Baja Utama',dom:'rimbabaja.example',jenis:'Korporasi',rate:.18,entry:['192.168.30.2'],nada:[0,1,5,8],root:87,bpm:64,
+ brief:['Sari, Kabar Pesisir','Air sungai berubah warna',`Halo {n}. Aku Sari, jurnalis Kabar Pesisir. Nenek Sulur bilang kau bisa dipercaya.
+
+Anak-anak Kampung Muara gatal-gatal sejak PT Rimba Baja membuka saluran baru. Perusahaan mengaku airnya bersih. Pengadilan sudah memerintahkan kompensasi, tapi uangnya tidak pernah sampai.
+
+Aku butuh hasil uji air yang asli. Salin berkasnya ke komputermu, lalu kirim kepadaku dari tab Pesan. Makin banyak yang tahu, makin sulit mereka memburumu.
+
+Server vendornya 192.168.30.2, domainnya rimbabaja.example.
+
+Sari`],
+ langkah:[['Kuasai server vendor',s=>(s.h['192.168.30.2']?.a||0)>=2],
+  ['Masuk ke laboratorium',s=>(s.h['192.168.30.18']?.a||0)>=1],
+  ['Simpan hasil uji asli',s=>s.ev.includes('/uji/hasil-asli.csv')],
+  ['Buka surat ke direksi',s=>s.dec['/surat/ke-direksi.gpg']],
+  ['Masuk ke server keuangan',s=>(s.h['192.168.30.90']?.a||0)>=2],
+  ['Tarik kompensasi yang ditahan',s=>s.taken['RB-77']],
+  ['Keluar tanpa jejak',s=>s.rest]]},
+{id:'kartel',nama:'Kartel Kobra',dom:'lauttenang.example',jenis:'Kartel penyelundup',rate:.2,entry:['192.0.2.3'],nada:[0,1,6,7],root:73,bpm:96,sisik:1,
+ brief:['Nenek Sulur','Kali ini mereka punya orang sepertimu',`{n}, dengarkan baik-baik.
+
+Kobra memeras nelayan dan menyelundupkan barang di balik CV Laut Tenang, 192.0.2.3, domain lauttenang.example. Mereka menggaji peretas bernama Sisik. Kalau ia menemukanmu di dalam, ia akan menumpang di shell-mu. Cari sambungan yang asalnya bukan kau, lalu matikan prosesnya.
+
+Aku pernah mengajar anak itu. Ia pintar, dan ia tidak akan ragu.
+
+Di brankas mereka ada uang tebusan keluarga sandera. Jangan sentuh yang itu.
+
+Sulur`],
+ langkah:[['Kuasai CV Laut Tenang',s=>(s.h['192.0.2.3']?.a||0)>=2],
+  ['Masuk ke gudang',s=>(s.h['192.0.2.17']?.a||0)>=1],
+  ['Simpan bukti pemerasan',s=>s.ev.includes('/setoran/pemerasan-nelayan.csv')],
+  ['Pecahkan catatan Sisik',s=>s.dec['/sisik/catatan.gpg']],
+  ['Buka brankas dengan OTP',s=>(s.h['192.0.2.40']?.a||0)>=2],
+  ['Kosongkan kas Kobra',s=>s.taken['KH-13']],
+  ['Keluar tanpa jejak',s=>s.rest]]},
+{id:'menara',nama:'Menara Sembilan',dom:'menara9.example',jenis:'Induk dari semuanya',rate:.21,entry:['198.51.100.9'],nada:[0,3,6,11],root:65,bpm:104,sisik:1,
+ brief:['Sari, Kabar Pesisir','Semuanya satu pemilik',`{n}, aku menemukan benang merahnya. KilatDana, Cakrawala, Rimba Baja, Kobra: semuanya anak perusahaan Menara Sembilan. Lobinya di 198.51.100.9, domain menara9.example. Aturan firewall-nya sudah ada di folder loot-mu.
+
+Di server inti mereka tersimpan peta aliran dana lengkap. Kalau kau menjalankan publish dari sana, seluruh negeri akan membacanya. Tapi saat itu juga brankasnya terkunci.
+
+Atau kau bisa menarik uangnya untuk kampung, dan mereka akan tetap berdiri.
+
+Kau hanya sempat melakukan satu. Aku tidak akan memilihkan untukmu.
+
+Sari`],
+ langkah:[['Kuasai lobi Menara',s=>(s.h['198.51.100.9']?.a||0)>=2],
+  ['Masuk ke arsip',s=>(s.h['198.51.100.44']?.a||0)>=1],
+  ['Simpan peta aliran dana',s=>s.ev.includes('/peta/aliran-dana.txt')],
+  ['Buka kunci inti',s=>s.dec['/kunci/inti.gpg']],
+  ['Masuk ke server inti',s=>(s.h['198.51.100.99']?.a||0)>=2],
+  ['Pilih: publish atau drain',s=>s.akhir||s.taken['NS-09']],
+  ['Keluar tanpa jejak',s=>s.rest]]}
+];
+/* ================= DUNIA (diacak dari S.seed) ================= */
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const ENC=(k,t)=>({k,t});
+const LAY=['webgate','surelay','berkasd','konsolx','antrid','cetakd','pantau','remotd','tiketku','arsipd','katalog','sinkrond'];
+const TUGAS=['cadangan-malam','putar-log','sinkron-jam','laporan-harian','bersih-sementara','cek-disk','indeks-surat','kirim-faktur','perbarui-daftar','ukur-suhu'];
+const vs=n=>`${Math.floor(n/100)}.${Math.floor(n/10)%10}.${n%10}`;
+let HOST={},CVE=[],ORANG=[],WM=-1;
+function world(){
+ const mi=S.mi,q=mul(hs(S.seed+'/'+mi)),z=mul(hs(S.seed+'/'+mi+'/'+(S.rot[mi]||0))),pick=(a,r=q)=>a[Math.floor(r()*a.length)],take=(a,r=q)=>a.splice(Math.floor(r()*a.length),1)[0],int=(a,b,r=q)=>a+Math.floor(r()*(b-a+1));
+ HOST={};CVE=[];ORANG=[];WM=mi;
+ const L=[...LAY],D='Bagas Dewi Rangga Lestari Farhan Mira Yudha Kirana Galih Tiara Wisnu Nadia'.split(' '),B='Pratama Handoko Suryani Wibisono Lubis Hartati Mahesa Kusuma Siregar Anggraini'.split(' '),
+  PET='mochi bleki oyen kopi simba molly tahu gembul'.split(' '),ANAK='raka sekar bima alya dimas naura arka laras'.split(' '),KOTA='tuban blora ende bima sigli poso kudus ngawi'.split(' ').filter(x=>x!=='bima'),KLUB='garuda elang badai laskar rajawali petir banteng'.split(' ');
+ const orang=(job)=>{const d=take(D),b=take(B),o={nama:d+' '+b,u:(d+'.'+b[0]).toLowerCase(),job,pet:take(PET),anak:take(ANAK),kota:take(KOTA),klub:take(KLUB),ly:int(1974,1994),ky:int(2001,2012)};o.um=int(4,13);o.ay=2026-o.um;
+  const [w,y]=pick([['pet','ay'],['anak','ay'],['kota','ly'],['klub','ky'],['pet','ly'],['anak','ly']]);o.pass=o[w]+o[y];o.hash=[1,2,3].map(i=>hs(o.pass+i+S.seed).toString(16).padStart(8,'0')).join('').slice(0,20);
+  const C=s=>s[0].toUpperCase()+s.slice(1);
+  o.post=[`${C(o.anak)} genap ${o.um} tahun hari ini. Cepat sekali besarnya.`,`${C(o.pet)} tidur di atas laptop kantor lagi. Rapat batal, bos.`,`Lulus SMA tahun ${o.ly+18}, umur pas 18. Reuni bulan depan, siapa ikut?`,`Macet mudik ke ${C(o.kota)}, tapi demi masakan ibu.`,`Pendukung ${C(o.klub)} sejak ${o.ky}, menang kalah tetap di tribun.`].sort(()=>q()-.5);ORANG.push(o);return o};
+ /* layanan + basis celah: satu entri benar, sisanya mirip tapi salah */
+ const svc=(ports,vuln)=>ports.map((p,i)=>{const n=take(L),b=int(1,8)*100+int(1,7)*10,c=int(3,6),v=b+c,id=()=>{let x;do x='KBT-'+int(1100,9899);while(CVE.some(c=>c.id===x));return x},e=(a,z,d)=>CVE.push({id:id(),n,a,z,d});
+  e(b-10,b+c-1,'akses layanan');if(i===vuln)e(b+c-2,b+c+2,'akses layanan');else e(b+c+1,b+c+4,'akses layanan');e(b+c-1,b+c+3,'layanan berhenti');if(q()<.6)e(b+c,b+c+1,'baca banner');return{p,n,v}});
+ const acl=()=>{const s=[1,2,3,4].map(i=>`10.20.${i}.0/24`),p=[22,443,3306,8080];for(;;){const r=Array.from({length:7},()=>({ok:z()<.5,s:z()<.3?'*':pick(s,z),p:z()<.3?'*':pick(p,z)}));const w=[];for(const a of s)for(const b of p){const m=r.find(x=>(x.s==='*'||x.s===a)&&(x.p==='*'||x.p===b));if(m?.ok)w.push([a,b])}
+  if(w.length===1&&r.filter(x=>x.ok).length>=3&&!r.some(x=>x.s==='*'&&x.p==='*')&&!r.some(x=>x.ok&&x.s===w[0][0]&&x.p===w[0][1]&&r.indexOf(x)===0))return{r,w:w[0]}}};
+ const tasks=()=>{const n=[...TUGAS],g=pick(['web','kurir','cetak'],z),o=['web','kurir','cetak','audit'].filter(x=>x!==g),R=(as,gr,iz)=>({n:take(n,z),as,gr,iz});const good=z()<.5?R('root',g,'rwxrwxr-x'):R('root',pick(o,z),'rwxr-xrwx');
+  const t=[good,R('root',pick(o,z),'rwxrwxr-x'),R('root',g,'rwxr-xr-x'),R('www-data',g,'rwxrwxrwx'),R('root','audit','rwxrwx---'),R('www-data',pick(o,z),'rwxrwxrwx')].sort(()=>z()-.5);return{g,t,ok:good.n}};
+ const H=(ip,n,o)=>HOST[ip]={m:mi,n,up:int(40,900),net:int(2,90)*100,fs:{},users:[],sees:[],...o};
+ const U=(o,a)=>({u:o.u,pass:o.pass,a});
+ const pol={'/it/kebijakan-sandi.txt':`Kebijakan sandi: satu kata + tahun 4 angka, huruf kecil semua.\nDilarang memakai data pribadi. (Tidak ada yang membaca ini.)`};
+ const umpan=(ip,n)=>H(ip,n,{decoy:1,up:0,net:0,svc:[21,23,80,8080].map(p=>({p,n:pick(LAY),v:int(100,119)}))});
+ if(mi===0){const a=orang('Admin sistem'),b=orang('Kepala penagihan');
+  H('203.0.113.10','Portal KilatDana',{svc:svc([443,8080,8443],1),t:tasks(),dump:[a,b],sees:['203.0.113.22'],fs:{...pol,
+  '/it/serah-terima.txt':`Server kas ada di 203.0.113.22, hanya bisa dibuka dari portal ini.\nAkun yang berhak: ${a.u}. ${b.nama} minta akses, DITOLAK.`,
+  '/tagih/naskah.txt':'Naskah penagih, tahap 3\nHubungi tetangga. Hubungi sekolah anaknya. Jangan sebut nama perusahaan.',
+  '/arsip/daftar-ancaman.csv':{ev:1,r:1,t:'tanggal, nasabah, tindakan\n02-11, Ratmi, foto cucu dikirim ke grup RT\n05-11, Daud, ancam sita perahu\n09-11, Inah, warung dicoret cat\n... 1.204 baris lagi'}}});
+  H('203.0.113.22','Server kas',{svc:[],users:[U(a,2)],fs:{'/utang/buku-utang.db':{rm:1,t:'312 peminjam aktif di Kampung Muara dan sekitarnya.\nTotal pokok: Rp 640 jt. Total ditagih: Rp 4,1 M.'},'/kas/keterangan.txt':'KD-01  laba bunga dan denda\nKD-07  cicilan warga yang belum dibukukan. Kalau hilang, warga yang ditagih ulang.'},acc:{'KD-01':['Laba bunga dan denda',180,0],'KD-07':['Cicilan warga belum dibukukan',60,1]}})}
+ if(mi===1){const a=orang('Teller senior'),b=orang('Kepala cabang'),c=orang('Petugas keamanan'),kap=pick(['samudra','nusantara','bintang','cendana']),pw=pick(['neraca','brankas','materai','giro'])+int(1000,9999),n=['CB-1000','CB-4410','CB-9000'],o=[...n].sort(()=>q()-.5);
+  H('172.20.4.1','Gerbang cabang',{acl:acl(),svc:svc([23,443,8443],0),t:tasks(),dump:[a,c],sees:['172.20.4.15','172.20.4.30'],fs:{...pol,'/memo/lobi.txt':`Mohon staf tidak menyentuh replika kapal "${kap[0].toUpperCase()+kap.slice(1)}" di lobi.\nTiangnya sudah patah dua kali.`,'/it/inventaris.txt':`172.20.4.15  komputer ${a.nama}\n172.20.4.30  tidak tercatat, tanya keamanan\nServer inti hanya menerima sambungan dari komputer teller senior.`}});
+  umpan('172.20.4.30','Cadangan data');
+  H('172.20.4.15','Komputer teller',{svc:svc([445],-1),users:[U(a,2)],dump:[b],sees:['172.20.4.99'],fs:{'/audit/petunjuk.txt':'Memo dikunci. Kuncinya nama kapal di lobi, huruf kecil. - Auditor','/audit/memo.gpg':ENC(kap,`Rekening inti memakai kode OPS, urutannya diacak.\n${n[2]}: hasil potongan gelap. ${n[0]}: tabungan nasabah ritel. ${n[1]}: dana pensiun guru.\nServer inti: user auditor, sandi ${pw}.\nTiap transfer butuh persetujuan kepala cabang, ${b.nama}.`),
+  '/laporan/potongan-siluman.csv':{ev:1,t:'bulan, rekening dipotong, per rekening, hasil\nSeptember, 1.012.400, Rp 1.500, masuk pos "lain-lain"\nOktober, 1.018.900, Rp 1.500, masuk pos "lain-lain"\nCatatan: tidak pernah diumumkan ke nasabah.'}}});
+  const V={'CB-1000':[4200,1],'CB-4410':[900,1],'CB-9000':[640,0]};H('172.20.4.99','Server inti bank',{svc:svc([3306],-1),users:[{u:'auditor',pass:pw,a:2}],ap:b,acc:Object.fromEntries(o.map((k,i)=>[k,['OPS-'+'ABC'[i],...V[k]]]))})}
+ if(mi===2){const a=orang('Kepala laboratorium'),b=orang('Direktur keuangan'),c=orang('Sopir direksi'),anj=pick(['bruno','macan','pangeran','kapten']),pw=pick(['tungku','bajahitam','kokas','cerobong'])+int(1000,9999);
+  H('192.168.30.2','Server vendor',{svc:svc([21,443,8080,9000],1),t:tasks(),dump:[a,c],sees:['192.168.30.18','192.168.30.55'],fs:{...pol,'/umum/peta-pabrik.txt':`Gedung 3 kantin, 5 tungku, 7 laboratorium (192.168.30.18).\nKeuangan hanya menerima sambungan dari laboratorium sejak audit.\nSaluran buangan baru mengarah ke Sungai Meranti.`,'/foto/keterangan.txt':`Foto 11: apel pagi\nFoto 12: ${anj[0].toUpperCase()+anj.slice(1)}, penjaga gerbang berkaki empat, tidur saat jaga\nFoto 13: direktur memegang gelas berisi air sungai (tidak diminum)`}});
+  umpan('192.168.30.55','Keuangan lama');
+  H('192.168.30.18','Laboratorium',{svc:svc([5000],-1),users:[U(a,1)],t:tasks(),dump:[b],sees:['192.168.30.90'],fs:{'/uji/hasil-asli.csv':{ev:1,r:1,t:'titik, logam berat, ambang aman\nhulu, 0,02, 0,05\npipa keluar, 1,90, 0,05\nKampung Muara, 0,81, 0,05\nStatus: JANGAN DIRILIS'},'/uji/hasil-rilis.csv':'titik, logam berat, ambang aman\nhulu, 0,02, 0,05\nStatus: AMAN (dua titik lain dihapus atas permintaan humas)','/surat/baca-dulu.txt':'Kuncinya nama anjing penjaga gerbang. Semua orang di pabrik kenal dia.','/surat/ke-direksi.gpg':ENC(anj,`Kompensasi warga masih ditahan di RB-77, bertentangan dengan putusan.\nRB-20 itu gaji buruh, jangan dicampur.\nServer keuangan: user kasir, sandi ${pw}.\nPersetujuan transfer dipegang ${b.nama}.`)}});
+  H('192.168.30.90','Server keuangan',{acl:acl(),svc:svc([3306],-1),users:[{u:'kasir',pass:pw,a:2}],ap:b,acc:{'RB-20':['POS 20',2100,1],'RB-77':['POS 77',1200,0]}})}
+ if(mi===3){const a=orang('Pengurus armada'),b=orang('Juru kunci'),K='walet barakuda camar hiu tenggiri kerapu'.split(' '),N=[take(K),take(K),take(K),take(K)],P=N.map(()=>int(21,98)),T=[int(2,9),int(10,17),int(24,28),int(18,23)],pw=pick(['sisikemas','taringhitam','bisa','sarang'])+int(1000,9999);
+  H('192.0.2.3','CV Laut Tenang',{svc:svc([443,8080,8443],1),t:tasks(),dump:[a],sees:['192.0.2.17','192.0.2.66'],fs:{'/kru/aturan.txt':'Sandi gudang (user: gudang) ganti tiap bulan:\nnama kapal yang BONGKAR paling akhir + jumlah petinya. Kapal yang batal tidak dihitung.\nYang lupa, potong upah.','/manifes/desember.csv':{r:1,t:'kapal, sandar, peti, status\n'+[1,0,2,3].map(i=>`${N[i]}, ${T[i]} Des, ${P[i]}, ${i===2?'batal bongkar':'bongkar'}`).join('\n')},'/kru/obrolan.txt':'> Sisik jaga malam ini\n> server 66 itu mainan dia, jangan disentuh'}});
+  umpan('192.0.2.66','Brankas pusat');
+  H('192.0.2.17','Gudang',{svc:svc([554],-1),users:[{u:'gudang',pass:N[3]+P[3],a:1}],t:tasks(),dump:[b],sees:['192.0.2.40'],fs:{'/setoran/pemerasan-nelayan.csv':{ev:1,t:'perahu, setoran per minggu, keterangan\nKM Sabar, Rp 900 rb, telat, jaring dibakar\nKM Doa Ibu, Rp 900 rb, lunas\nKM Daud, Rp 900 rb, perahu dilubangi\n... 87 perahu'},'/sisik/ingat.txt':'kunci catatanku = jawaban ini:\naku berganti kulit tapi tak pernah telanjang. siapa aku?','/sisik/catatan.gpg':ENC('ular',`KH-03 uang tebusan keluarga sandera. Aku menolak menyentuhnya. KH-13 kas bos.\nBrankas: user kobra, sandi ${pw}, plus kode token di gudang.\nPersetujuan: ${b.nama}. Dia tidak pernah ganti sandi.\nBu Sulur, kalau Ibu membaca ini: aku ingin berhenti.`),'/token/brankas.otp':{r:1,otp:'192.0.2.40'}}});
+  H('192.0.2.40','Brankas',{acl:acl(),otp:1,svc:svc([3306],-1),users:[{u:'kobra',pass:pw,a:2}],ap:b,acc:{'KH-03':['TITIPAN',800,1],'KH-13':['KAS',2600,0]}})}
+ if(mi===4){const a=orang('Kepala arsip'),b=orang('Sekretaris dewan'),c=orang('Resepsionis'),d=orang('Teknisi lift'),pw=pick(['langit','sembilan','puncak','awan'])+int(1000,9999),A=[['Cakrawala',int(1990,1996)],['Rimba Baja',int(1997,2003)],['Kobra',int(2004,2011)],['KilatDana',int(2012,2019)]],yrs=A.map(x=>x[1]).sort(()=>q()-.5),J=A.map((x,i)=>[x[0],yrs[i]]),old=[...J].sort((x,y)=>x[1]-y[1]).map(x=>x[0][0].toLowerCase()).join('');
+  H('198.51.100.9','Lobi Menara',{acl:acl(),svc:svc([443,5060,8080,9443],1),t:tasks(),dump:[c,a,d],sees:['198.51.100.44','198.51.100.77'],fs:{...pol,'/gedung/direktori.txt':'Lantai 9 dewan\nLantai 17 arsip (198.51.100.44)\nLantai 21 (tidak ada di tombol lift)','/gedung/plakat.txt':'"Dari langit kami memberi." Surya Wirang, pendiri'}});
+  umpan('198.51.100.77','Brankas dewan');
+  H('198.51.100.44','Arsip',{svc:svc([5000],-1),users:[U(a,1)],t:tasks(),dump:[b],sees:['198.51.100.99'],fs:{'/peta/aliran-dana.txt':{ev:1,r:1,t:'KilatDana  >  Cakrawala  >  Menara Sembilan\nKobra      >  Cakrawala  >  Menara Sembilan\nRimba Baja >  "konsultasi"  >  Menara Sembilan\nBunga, denda, tebusan, dan limbah: satu pintu.'},'/peta/silsilah.txt':'Anak perusahaan dan tahun pembelian\n'+J.map(x=>x[1]+'  '+x[0]).join('\n'),'/kunci/petunjuk.txt':'Kunci = huruf depan empat anak kita, urut dari yang tertua.','/kunci/inti.gpg':ENC(old,`Server inti: user pendiri, sandi ${pw}, plus kode token arsip.\nNS-01 gaji empat ribu karyawan. NS-09 simpanan keluarga.\nTransfer disetujui ${b.nama}. Perintah publish tidak butuh persetujuan dan tidak bisa dibatalkan.`),'/token/inti.otp':{r:1,otp:'198.51.100.99'}}});
+  H('198.51.100.99','Server inti Menara',{acl:acl(),otp:1,svc:svc([3306],-1),users:[{u:'pendiri',pass:pw,a:2}],ap:b,acc:{'NS-01':['BUKU 1',3000,1],'NS-09':['BUKU 9',5000,0]}})}
+}
+/* kebutuhan warga: id, misi, nama, judul, cerita, biaya, batas malam, balasan */
+const WARGA=[
+['ratmi',0,'Bu Ratmi','Kompor dan sewa rumah','Kompornya sudah dijual untuk membayar KilatDana. Tiga cucunya makan mi kering.',45,2,'Malam ini saya masak sayur asem. Cucu saya minta tambah dua kali. Terima kasih, siapa pun kamu.'],
+['daud',0,'Pak Daud','Perbaikan perahu','Lambung perahunya dilubangi. Tanpa melaut, tujuh orang tidak makan.',70,3,'Perahu saya sudah turun ke air. Kalau kamu lapar, cari KM Daud di dermaga.'],
+['sekolah',0,'Bu Guru Wulan','Atap SD Muara','Separuh atapnya terpal. Kalau hujan, kelas dua dan tiga pulang.',90,4,'Tadi hujan deras dan tidak ada yang pulang. Anak-anak malah menonton hujan dari jendela.'],
+['warung',1,'Mak Inah','Buka warung lagi','Warungnya dicoret penagih, stoknya habis untuk cicilan.',40,3,'Warung buka! Kopi pertama setiap pagi selalu kusisihkan satu gelas untukmu.'],
+['air',1,'Karang Taruna','Menara air bersih','Satu keran untuk dua ratus rumah, dan airnya asin.',180,4,'Kami mandi pakai air tawar! Adik saya tidak mau keluar dari kamar mandi.'],
+['klinik',1,'dr. Hana','Klinik apung','Rumah sakit terdekat tiga jam naik perahu. Bulan lalu dua ibu tidak sampai.',260,4,'Bayi pertama lahir di klinik apung tadi malam. Ibunya sehat. Ia dinamai Lentera.'],
+['buruh',2,'Pak Seno','Pesangon buruh','Empat puluh buruh dipecat karena bertanya soal limbah.',380,3,'Kami sepakat membuka bengkel bersama. Empat puluh orang, empat puluh kunci.'],
+['filter',2,'Warga RT 4','Penyaring sungai','Air sungainya kelabu. Anak-anak gatal, ikannya mengambang.',520,5,'Airnya mulai bening. Kemarin ada yang melihat ikan sepat. Semua orang lari ke tepi sungai.'],
+['rumah',3,'Mbak Tari','Rumah aman','Sebelas keluarga sandera sudah lolos dari Kobra, tapi belum punya tempat pulang.',700,3,'Pintunya punya kunci, dan kuncinya kami yang pegang. Kamu tidak tahu artinya itu bagi kami.'],
+['surya',3,'Karang Taruna','Lampu surya kampung','Listrik diputus karena menunggak. Gang gelap jadi wilayah Kobra.',450,4,'Gang kami terang. Anak-anak main bola sampai dimarahi.'],
+['tanggul',3,'Pak RT Basir','Tanggul banjir','Air pasang masuk rumah dua kali sebulan. Tahun depan mungkin tiap minggu.',1100,5,'Pasang tertinggi tahun ini datang semalam. Lantai kami kering.'],
+['lumbung',4,'Semua warga','Lumbung bersama','Koperasi, dapur umum, dan dana darurat milik warga, supaya tak ada lagi yang perlu KilatDana.',2400,6,'Kami menamainya Lumbung. Tidak ada namamu di sana, tapi semua orang tahu.']
+];
+const ALAT=[
+['cpu','Prosesor','msfconsole dan john berjalan lebih cepat.',[35,150,420],1],
+['relay','Relai','Pelacakan berjalan 15% lebih lambat per tingkat.',[40,160,450],0],
+['wipe','Modul scrub --scan','Menampilkan nomor baris auth.log yang milikmu.',[90],0],
+['sandi','Kartu grafis bekas','john berjalan 2,5 kali lebih cepat.',[80],0]];
+
+/* ================= KEADAAN ================= */
+const $=i=>document.getElementById(i),KEY='lumbung-v1';
+const fresh=n=>({v:3,kamus:[],loot:[],seed:Math.floor(Math.random()*1e9),rot:{},hash:[],os:[],notes:[],n,day:1,mi:0,rest:false,cash:0,heat:0,trust:10,gear:{cpu:1,relay:0,wipe:0,sandi:0},h:{},dec:{},ev:[],sent:[],taken:{},bal:{},harm:[],aid:{},born:{},mail:[],read:[],hint:{},akhir:'',total:0,given:0,caught:0,end:false,utang:false});
+let S=null,R=null,busy=null,tab='net',sound=false,hist=[],hi=0,attack=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rp=n=>n>=1000?'Rp '+(n/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' M':'Rp '+Math.round(n).toLocaleString('id-ID')+' jt';
+const M=()=>MISI[S.mi];
+const st=ip=>S.h[ip]||(S.h[ip]={});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)Object.assign(s,{v:2,seed:Math.floor(Math.random()*1e9),rot:{},hash:[],os:[],notes:[],h:{},dec:{},hint:{}});if(s&&s.v===2)Object.assign(s,{v:3,kamus:[],loot:[],hash:[],os:[],notes:[],h:{},dec:{}});return s&&s.v===3?s:null}catch(e){return null}}
+function mail(from,sub,body){S.mail.unshift({id:S.mail.length+1,from,sub,body:body.replaceAll('{n}',S.n),day:S.day})}
+function openMission(){world();const b=M().brief;mail(b[0],b[1],b[2]);WARGA.filter(w=>w[1]===S.mi).forEach(w=>S.born[w[0]]=S.day)}
+const due=w=>S.born[w[0]]+w[6]-S.day;
+
+/* ================= SUARA ================= */
+let AC=null,step=0,seq=null;
+function tone(f,d=.08,v=.05,type='triangle',when=0){if(!sound||!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+function music(){clearTimeout(seq);if(!sound||!S)return;const m=M(),hot=R?1:0,n=m.nada[[0,2,1,3,2,0,3,1][step%8]];
+ if(!document.hidden){if(step%8===0)tone(m.root/2,2.4,.09,'sine');if(hot||step%2===0)tone(m.root*2*2**(n/12),.5,.022,hot?'square':'triangle')}
+ step++;seq=setTimeout(music,60000/m.bpm/2)}
+function setSound(on){sound=on;if(on){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();music()}else clearTimeout(seq);$('btnSnd').textContent=on?'Suara hidup':'Suara mati';$('btnSnd').setAttribute('aria-pressed',on)}
+const ding=()=>[523,659,784].forEach((f,i)=>tone(f,.4,.05,'triangle',i*.1));
+
+/* ================= ILUSTRASI KAMPUNG ================= */
+function scene(aid,poster,wall){
+ const on=k=>poster||aid[k]==='ok',r=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,p=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
+ const win=(x,y,l,w=12,h=15)=>(l?`<circle cx="${x+w/2}" cy="${y+h/2}" r="21" fill="#ffd05c" opacity=".2"/>`:'')+r(x,y,w,h,l?'#ffe08a':'#15323b');
+ const house=(x,w,c,c2,l,y=282)=>[8,w/2,w-12].map(k=>r(x+k,y,5,34,'#0b2a33')).join('')+r(x,y-44,w,46,c)+r(x+w*.62,y-44,w*.38,46,c2)+p(`M${x-10} ${y-42}L${x+w*.3} ${y-76}H${x+w*.78}L${x+w+10} ${y-42}Z`,l?'#c9482f':'#5d3a40')+p(`M${x+w*.62} ${y-76}h${w*.16}L${x+w+10} ${y-42}H${x+w*.62}Z`,l?'#97311f':'#452c35')+win(x+10,y-32,l)+win(x+w*.7,y-32,l)+r(x-8,y,w+16,5,'#3b2a30');
+ const boat=(x,y,s,c,ok)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${ok?0:13})">${p('M-46 0Q0 9 50-6Q38 20 6 21H-24Q-40 17-46 0Z',ok?c:'#4a4a50')}${p('M-46 0Q0 9 50-6L48 0Q0 15-45 5Z','#ffdfd0',`opacity="${ok?.9:.25}"`)}${ok?r(-2,-58,4,62,'#3b2a30')+p('M4-56Q34-34 32-10H4Z','#ffdfd0')+p('M-4-50Q-24-30-24-10H-4Z','#ffb08f'):''}</g>`;
+ let city='';[[30,70],[78,44],[118,96],[170,62],[222,110],[270,54],[330,80],[640,60],[690,104],[740,78],[900,90],[948,58],[1000,118],[1052,72],[1106,96],[1150,52]].forEach(([x,h],i)=>{city+=r(x,250-h,42,h,i%2?'#b9605a':'#c96d60')+r(x+30,250-h,12,h,'#a5524f');for(let k=0;k<h/20-1;k++)if((i*3+k)%4)city+=r(x+7+(k%2)*11,256-h+k*17,5,7,'#ffc58f','opacity=".7"')});
+ const tw=p('M808 250V62Q833 26 858 62V250Z','#7e3d4a')+p('M838 250V44Q850 48 858 62V250Z','#642d3d')+'<circle cx="831" cy="78" r="11" fill="none" stroke="#ffd05c" stroke-width="5"/><path d="M842 78Q843 97 829 102" fill="none" stroke="#ffd05c" stroke-width="5"/>'+[0,1,2,3,4,5].map(i=>r(818,118+i*20,28,4,'#ff9a76')).join('');
+ const lamps=[150,372,560,776,968].map(x=>r(x,232,4,56,'#0b2a33')+p(`M${x-9} 228l20-7 3 6-20 7Z`,on('surya')?'#9fd6df':'#24434b')+(on('surya')?`<circle cx="${x+2}" cy="240" r="26" fill="#ffd05c" opacity=".3"/><circle cx="${x+2}" cy="240" r="5" fill="#fff0b8"/>`:'')).join('');
+ const sch=on('sekolah');
+ return `<svg viewBox="${poster||wall?'0 0 1200 420':'0 90 1200 330'}" preserveAspectRatio="xMid${poster||wall?'YMax slice':'YMid meet'}" role="img" aria-label="Kampung Muara di tepi sungai saat senja"><defs><linearGradient id="g1${poster?'p':''}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a55"/><stop offset=".45" stop-color="#4b7f7c"/><stop offset="1" stop-color="#ff9a76"/></linearGradient><linearGradient id="g2${poster?'p':''}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on('filter')?'#3f9a9a':'#7d6f68'}"/><stop offset="1" stop-color="${on('filter')?'#0d4450':'#3d4144'}"/></linearGradient></defs>
+ ${r(-600,-900,2400,901,'#0f4a55')}${r(-600,0,2400,262,`url(#g1${poster?'p':''})`)}
+ <circle cx="560" cy="236" r="74" fill="#ffd9a0"/><circle cx="560" cy="236" r="112" fill="#ffd9a0" opacity=".25"/>
+ ${p('M60 84q60-24 120-4q50-14 90 8q-110 14-210-4Z','#e9a58e','opacity=".55"')}${p('M860 26q70-20 130 0q60-10 110 10q-130 12-240-10Z','#7da39b','opacity=".5"')}
+ ${city}${poster?'':`<g transform="translate(-1190 0)">${city}</g><g transform="translate(1190 0)">${city}</g>`}<g transform="translate(0 ${poster?0:48})">${tw}</g>
+ ${p('M-600 262Q200 232 520 254T1800 246V312H-600Z','#1c4a4c')}
+ ${r(-600,300,2400,300,`url(#g2${poster?'p':''})`)}${[[420,316,150],[520,334,96],[470,352,170],[80,340,90],[900,330,130],[1010,372,90],[250,390,120]].map(a=>r(a[0],a[1],a[2],3,'#ffd9a0','opacity=".45"')).join('')}
+ ${on('tanggul')?r(-600,284,2400,22,'#c9b7a6')+r(-600,298,2400,8,'#8f7f76')+Array.from({length:24},(_,i)=>r(i*50+20,284,3,14,'#8f7f76')).join(''):''}
+ ${house(20,78,'#5f8f86','#46736d',on('rumah'))}${house(116,64,'#d99a76','#b67858',on('buruh'))}
+ ${r(206,226,130,62,'#e8d3b8')}${r(290,226,46,62,'#c7ab8d')}${p('M194 228L230 190H312L348 228Z',sch?'#c9482f':'#5d3a40')}${sch?p('M290 190h22L348 228H290Z','#97311f'):p('M262 190h50L348 228H282Z','#4a86a0')+p('M282 228l16-20 14 16 12-10 24 14Z','#6fa9bd')}${win(220,242,sch)}${win(250,242,sch)}${r(298,250,18,38,'#5d3a40')}${r(200,288,144,5,'#3b2a30')}${r(352,176,4,114,'#0b2a33')}${sch?p('M356 178h30v9h-30Z','#e23b32')+p('M356 187h30v9h-30Z','#fff'):''}
+ ${house(396,70,'#e0b25a','#bd8f3e',on('warung'))}${on('warung')?p('M388 250h86l8 14h-102Z','#ffdfd0')+[0,2,4].map(i=>p(`M${394+i*16} 250h15l1 14h-17Z`,'#ff7a59')).join(''):''}
+ ${on('lumbung')?[500,540,584,622].map(x=>r(x,262,7,42,'#0b2a33')).join('')+p('M492 266L506 210H624L638 266Z','#8f4a35')+p('M584 210h40l14 56H584Z','#6e3427')+p('M462 176Q565 236 668 176Q650 214 632 222H498Q480 214 462 176Z','#e2a13c')+p('M584 212Q630 204 668 176Q650 214 632 222H584Z','#b97a22')+win(548,234,1,30,32)+r(484,264,162,6,'#3b2a30'):r(540,276,54,5,'#3b2a30')+r(546,281,4,24,'#0b2a33')+r(584,281,4,24,'#0b2a33')}
+ ${house(676,80,'#c77f86','#a35f69',on('ratmi'))}
+ ${on('air')?[800,846].map(x=>r(x,206,5,84,'#0b2a33')).join('')+p('M802 214L850 286M850 214L802 286','none','stroke="#0b2a33" stroke-width="3"')+r(790,158,72,50,'#5fb6bd')+r(836,158,26,50,'#3f929c')+p('M784 160L826 138L868 160Z','#ffdfd0'):r(812,270,24,20,'#4a4a50')}
+ ${house(892,68,'#7fa08a','#5f806d',poster||S&&S.utang)}${house(996,82,'#d9a08a','#b87c68',poster)}${house(1104,66,'#6b8f9b','#4f727e',poster)}
+ ${lamps}
+ ${boat(300,352,1.15,'#c9482f',on('daud'))}
+ ${on('filter')?`<g transform="translate(580 372)">${r(-40,0,80,13,'#0f7a78')}${r(-26,-20,20,20,'#5fb6bd')}${r(4,-14,24,14,'#ffd05c')}</g>`+boat(1060,366,.8,'#e2a13c',1):p('M380 372q40-9 70 0q-30 9-70 0ZM640 392q50-10 90 0q-40 9-90 0Z','#2c3336','opacity=".7"')}
+ ${on('klinik')?`<g transform="translate(860 346)">${p('M-84 0H96L78 30H-64Z','#ffdfd0')}${p('M20 0H96L78 30H20Z','#e6b7a4')}${r(-56,-38,110,38,'#fff')}${r(20,-38,34,38,'#d9e6e2')}${r(-62,-44,124,7,'#0f7a78')}${r(-8,-32,8,24,'#e23b32')}${r(-16,-24,24,8,'#e23b32')}${win(-46,-28,1,18,15)}${win(28,-28,1,14,15)}</g>`:''}
+ </svg>`}
+
+/* ================= TERMINAL =================
+   Alat standar (nmap, ssh, john, msfconsole, ...) disimulasikan; produk, celah, dan modulnya rekaan. */
+const out=$('out'),scr=$('scr');let ask=null,cap=null,mode=null,msf={mod:null,RHOSTS:'',RPORT:''},found=[],lcwd='';
+const down=()=>{scr.scrollTop=scr.scrollHeight},home=()=>'/home/'+S.n;
+function put(t='',c=''){if(cap){cap.push(...String(t).split('\n'));return}const d=document.createElement('div');if(c)d.className=c;d.textContent=t||'\u00a0';out.append(d);while(out.childElementCount>600)out.firstChild.remove();down();return d}
+const slug=ip=>HOST[ip].n.toLowerCase().replace(/^(server|cv) /,'').replace(/ /g,'-'),fqdn=ip=>slug(ip)+'.'+M().dom;
+const lvl=()=>R?R.l:0,cwd=()=>R?R.cwd:lcwd||home();
+function prompt(el){el.textContent='';const sp=(t,c)=>{const x=document.createElement('span');x.textContent=t;x.className=c;el.append(x)};
+ if(mode==='mysql'){el.append('mysql> ');return}
+ if(mode==='msf'){sp('msf6','ul');if(msf.mod){el.append(' '+msf.mod.path.split('/')[0]+'(');sp(msf.mod.path.split('/').slice(1).join('/'),'rt');el.append(')')}el.append(' > ');return}
+ const root=lvl()===2;sp(R?`${R.u}@${slug(R.ip)}`:S.n+'@lumbung',root?'rt':'u');el.append(':');sp(cwd().replace(R?(root?/^\/root/:/^$/):new RegExp('^'+home()),'~')||'~','w');el.append(root?'# ':'$ ')}
+const rate=()=>M().rate*.8*(1-.15*S.gear.relay)*(S.heat>60?1.3:1);
+const PER=58,ON=20,phase=ip=>(Date.now()/1000+hs(ip+S.seed)%PER)%PER,adminOn=ip=>phase(ip)<ON;
+function noise(n){if(!R)return;if(adminOn(R.ip)&&n>1)n*=2;R.trace=Math.min(100,R.trace+n);if(R.trace>=100)caught();hud()}
+/* percobaan gagal: dari dalam menaikkan pelacakan, dari rumah menaikkan kecurigaan */
+function fail(n){if(R)return noise(n);S.heat+=Math.ceil(n/4);raid();save();hud()}
+/* ---- auth.log ---- */
+const pid=()=>1000+Math.floor(Math.random()*8999),prt=()=>40000+Math.floor(Math.random()*20000);
+const jam=()=>{R.clk+=20+Math.floor(Math.random()*90);const p=n=>String(n).padStart(2,'0');return `Dec 26 ${p(1+Math.floor(R.clk/3600)%5)}:${p(Math.floor(R.clk/60)%60)}:${p(R.clk%60)}`};
+const wlog=(ip,e,me)=>(R.logs[ip]||(R.logs[ip]=[])).push({l:`${jam()} ${slug(ip)} ${e}`,me});
+function legit(ip,src){const h=HOST[ip],r=Math.random(),o=`10.8.${hs(ip)%200}.${2+Math.floor(Math.random()*250)}`,u=h.users[0]?.u||h.dump?.[0].u||'operator';wlog(ip,r<.35?`sshd[${pid()}]: Accepted publickey for backup from ${src} port ${prt()} ssh2`:r<.65?`sshd[${pid()}]: Accepted password for ${u} from ${o} port ${prt()} ssh2`:r<.85?`CRON[${pid()}]: pam_unix(cron:session): session opened for user root`:`sshd[${pid()}]: Disconnected from user ${u} ${o} port ${prt()}`)}
+function mark(e,ip,src){if(!R)return;ip=ip||R.ip;src=src||R.src;if(!R.logs[ip]){legit(ip,src);legit(ip,src);legit(ip,src)}wlog(ip,e.replace('SRC',src),1);if(Math.random()<.7)legit(ip,src)}
+const jejak=()=>R?Object.values(R.logs).flat().filter(x=>x.me).length:0;
+/* ---- proses & pertanyaan ---- */
+function job(ms,lines,done){let t=0,i=0;busy={stop(){clearInterval(iv);busy=null;$('cmdf').classList.remove('wait')}};$('cmdf').classList.add('wait');
+ const iv=setInterval(()=>{t+=100;const k=Math.min(1,t/ms);while(i<lines.length&&k>=(i+.4)/lines.length)put(lines[i++]);if(t%300===0)tone(200+k*300,.03,.015,'square');if(k>=1){busy.stop();done();render();down()}},100)}
+function stopJob(){if(!busy)return;busy.stop();put('^C');render();$('cmd').focus()}
+function tanya(label,hide,cb){ask={label,hide,cb};$('prompt').textContent=label;$('cmd').classList.toggle('hide',!!hide)}
+const noask=()=>{ask=null;$('cmd').classList.remove('hide')};
+/* ---- sistem berkas ---- */
+const F=(t,o={})=>({t,pm:'-rw-r--r--',own:'root',gr:'root',...o});
+const rules=h=>`# Generated by iptables-save\n*filter\n:INPUT DROP [0:0]\n${h.acl.r.map(r=>`-A INPUT${r.s==='*'?'':' -s '+r.s} -p tcp${r.p==='*'?'':' -m tcp --dport '+r.p} -j ${r.ok?'ACCEPT':'DROP'}`).join('\n')}\nCOMMIT`;
+const shadow=h=>['root:*:20210:0:99999:7:::',...(h.dump||[]).map(o=>`${o.u}:$6$${o.hash.slice(0,8)}$${o.hash}:${20000+hs(o.u)%440}:0:99999:7:::`)].join('\n');
+function FS(){const f={};
+ if(!R){const H=home();f[H+'/kamus.txt']=F(S.kamus.join('\n'),{own:S.n,gr:S.n});S.loot.filter(x=>x.m===S.mi).forEach(x=>f[H+'/loot/'+x.n]=F(x.t,{own:S.n,gr:S.n}));M().entry.forEach(ip=>{if(HOST[ip].acl)f[`${H}/loot/fw-${ip}.rules`]=F(rules(HOST[ip]),{own:S.n,gr:S.n})});return f}
+ const h=HOST[R.ip],s=st(R.ip);for(const k in h.fs)if(!s.del?.includes(k)){const x=h.fs[k],o=typeof x==='string'?{t:x}:x;f[k]=F(o.otp?`token=${otp(o.otp)}\nexpires_in=${30-Math.floor(Date.now()/1000)%30}`:o.k?vig(o.t,o.k,1):o.t,{src:x,...(o.r?{pm:'-rw-------'}:{})})}
+ const us=[...new Set([...h.users.map(u=>u.u),...(h.dump||[]).map(o=>o.u)])];
+ f['/etc/passwd']=F(['root:x:0:0:root:/root:/bin/bash','www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin','backup:x:34:34:backup:/var/backups:/bin/sh',...us.map((u,i)=>`${u}:x:${1001+i}:${1001+i}::/home/${u}:/bin/bash`)].join('\n'));
+ f['/etc/shadow']=F(shadow(h),{pm:'-rw-r-----',gr:'shadow',r:1});
+ f['/etc/hosts']=F(['127.0.0.1\tlocalhost',`${R.ip}\t${fqdn(R.ip)}`,...h.sees.filter(i=>!HOST[i].decoy).map(i=>`${i}\t${fqdn(i)}`)].join('\n'));
+ f['/etc/crontab']=F('SHELL=/bin/sh\nPATH=/usr/sbin:/usr/bin:/sbin:/bin\n\n# m h dom mon dow user\tcommand\n'+(h.t?h.t.t.map((x,i)=>`${['*/1','*/5','17','25','*/10','52'][i]} * * * *\t${x.as.padEnd(8)}\t/opt/scripts/${x.n}.sh`).join('\n'):'17 * * * *\troot\t\trun-parts /etc/cron.hourly'));
+ h.t?.t.forEach(x=>f[`/opt/scripts/${x.n}.sh`]=F(`#!/bin/sh\n# ${x.n}\nlogger "${x.n} selesai"`,{pm:'-'+x.iz,gr:x.gr}));
+ h.sees.filter(i=>HOST[i].acl).forEach(i=>f[`/var/backups/fw-${i}.rules`]=F(rules(HOST[i])));
+ f['/var/log/auth.log']=F((R.logs[R.ip]||[]).map(x=>x.l).join('\n'),{pm:'-rw-r-----',gr:'adm',r:1});return f}
+function norm(p){if(!p)return cwd();if(p[0]==='~')p=(R?(lvl()===2?'/root':'/'):home())+p.slice(1);const o=[];(p[0]==='/'?p:cwd()+'/'+p).split('/').forEach(x=>{if(x==='..')o.pop();else if(x&&x!=='.')o.push(x)});return '/'+o.join('/')}
+const canR=f=>!R||lvl()===2||!(f.r||f.pm==='-rw-------'),grps=()=>R?[...(R.u==='www-data'?['www-data']:[R.u]),...(host().t?[host().t.g]:[])]:[S.n];
+const canW=f=>!R||lvl()===2||f.pm[8]==='w'||(f.pm[5]==='w'&&grps().includes(f.gr));
+const isDir=(d,f)=>d==='/'||Object.keys(f).some(k=>k.startsWith(d+'/'))||(!R&&(d===home()||d===home()+'/loot'))||(R&&['/root','/home','/tmp','/opt','/var','/etc'].includes(d));
+function open_(c,p,quiet){const f=FS(),q=norm(p);if(!f[q]){put(`${c}: ${p}: ${isDir(q,f)?'Is a directory':'No such file or directory'}`);return null}if(!canR(f[q])){put(`${c}: ${p}: Permission denied`);return null}return{q,f:f[q]}}
+const vig=(t,k,s)=>{let i=0;return t.replace(/[a-z]/gi,c=>{const b=c<'a'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+s*(k.charCodeAt(i++%k.length)-97)+26)%26+b)})};
+const host=()=>R&&HOST[R.ip],discover=ip=>{st(ip).seen=true},entry=ip=>M().entry.includes(ip),reach=ip=>!!HOST[ip]&&(R?host().sees.includes(ip):entry(ip)),caps=()=>Object.keys(HOST).filter(ip=>S.h[ip]?.seen);
+function otp(ip,o=0){return String(hs(S.seed+ip+(Math.floor(Date.now()/30000)+o))%1000000).padStart(6,'0')}
+function note(p,t){const k=R.ip+p;if(!S.notes.some(n=>n.k===k)&&!/^\/(etc|opt|var\/log|token)/.test(p))S.notes.unshift({k,h:slug(R.ip),p,t,m:S.mi});save()}
+const nf=c=>put(`bash: ${c}: command not found`),lokal=c=>{if(R){nf(c);return true}return false},bye=()=>S.rest||S.end;
+const PORTS={21:'ftp',22:'ssh',23:'telnet',80:'http',443:'https',445:'microsoft-ds',554:'rtsp',3306:'mysql',5000:'upnp',5060:'sip',8080:'http-proxy',8443:'https-alt',9000:'cslistener',9443:'https-alt'};
+/* ---- masuk & berpindah ---- */
+function enter(ip,u,l,how){const src=R?R.ip:null;
+ if(!R)R={trace:Math.min(30,S.heat/4),loot:0,took:{},logs:{},hit:0,clk:Math.floor(Math.random()*3000),path:[],relay:`10.66.${2+Math.floor(Math.random()*200)}.${2+Math.floor(Math.random()*200)}`};else R.path.push({ip:R.ip,src:R.src,u:R.u,l:R.l,cwd:R.cwd,sudo:R.sudo});
+ Object.assign(R,{ip,src:src||R.relay,u,l,sudo:false,cwd:l===2?'/root':'/',pend:null,pw:null});discover(ip);up(l);mark(how);save();render()}
+function up(l){const s=st(R.ip);if((s.a||0)<l)s.a=l;R.l=l}
+function motd(){const h=host();put(`Welcome to LumenOS 24.04 LTS (${fqdn(R.ip)})\n\n  System load:  0.${10+hs(R.ip)%80}    Memory usage: ${20+hs(R.ip)%60}%    Uptime: ${h.up} days\n\nLast login: Fri Dec 25 17:${10+hs(R.ip)%49}:08 2026 from 10.8.0.${2+hs(R.ip)%200}`)}
+const imp={'akses layanan':'Remote Command Execution','layanan berhenti':'Denial of Service','baca banner':'Information Disclosure'};
+const mods=n=>CVE.filter(c=>c.n===n).sort((a,b)=>a.id<b.id?-1:1).map(c=>({c,path:`${c.d==='akses layanan'?'exploit/linux/misc':c.d==='layanan berhenti'?'auxiliary/dos/misc':'auxiliary/scanner/misc'}/${c.n}_${c.id.toLowerCase().replace('-','_')}`,t:`${c.n} ${vs(c.a)} - ${vs(c.z)} - ${imp[c.d]}`}));
+function tbl(cols,rows){const w=cols.map((c,i)=>Math.max(c.length,...rows.map(r=>String(r[i]).length))),ln='+'+w.map(x=>'-'.repeat(x+2)).join('+')+'+',row=r=>'|'+r.map((x,i)=>' '+String(x).padEnd(w[i])+' ').join('|')+'|';[ln,row(cols),ln,...rows.map(row),ln].forEach(x=>put(x));put(`${rows.length} row${rows.length>1?'s':''} in set (0.00 sec)`)}
+
+const MAN={nmap:['nmap [-sn] [-sV] [-O] [-A] <ip | ip/24>','-sn mencari host aktif di satu subnet. -sV membaca versi layanan. -O menebak sistem dan lama hidup. -A menjalankan keduanya.'],searchsploit:['searchsploit <produk>','Mencari celah publik berdasarkan nama produk.'],msfconsole:['msfconsole','Konsol eksploitasi. Di dalamnya: search <produk>, use <nomor>, info, options, set RHOSTS <ip>, set RPORT <port>, check, run, back, exit.'],theHarvester:['theHarvester -d <domain>','Mengumpulkan alamat email dan nama pegawai dari sumber publik.'],sherlock:['sherlock <username>','Mencari akun media sosial milik satu nama pengguna. Isinya dibuka di tab Intel.'],ssh:['ssh <user>@<ip>','Masuk ke host lain. exit kembali ke host sebelumnya.'],scp:['scp <berkas> '+'lumbung:','Menyalin berkas dari host ini ke ~/loot di komputermu.'],john:['john --wordlist=<kamus> [--rules] <berkas shadow>','Memecahkan hash. --rules menggabungkan kata dan menambahkan angka dari kamus. john --show <berkas> menampilkan hasil.'],sudo:['sudo -l | sudo -i','-l melihat hak sudo. -i membuka shell root.'],nano:['nano <berkas>','Menyunting berkas. Di host target, menitipkan perintahmu ke skrip yang boleh kau tulis.'],find:['find <folder> [-name <pola>] [-writable]','Mencari berkas.'],grep:['grep [-r] [-i] [-v] <pola> [berkas]','Mencari baris. Bisa dipakai setelah tanda |.'],cat:['cat [-n] <berkas>','Menampilkan isi berkas, -n memberi nomor baris.'],ls:['ls [-l] [-a] [folder]','Melihat isi folder, -l menampilkan izin.'],gpg:['gpg -d <berkas.gpg>','Membuka berkas bersandi.'],w:['w','Siapa yang sedang masuk dan berapa lama diam.'],ss:['ss -tnp','Sambungan TCP aktif beserta PID.'],kill:['kill [-9] <pid>','Menghentikan proses.'],mysql:['mysql','Klien basis data, perlu root. SHOW TABLES; SELECT * FROM rekening; SHOW PROCEDURE STATUS; CALL nama(...);'],pivot:['pivot -s <subnet> -p <port> <ip>','Alat buatan Lumbung. Mengirim sambungan lewat relai di subnet itu ke port itu.'],scrub:['scrub <no>[,<no>...]','Alat buatan Lumbung. Menghapus baris auth.log di host ini. Butuh root. scrub --scan menandai barismu kalau alatnya sudah dibeli.'],echo:['echo <teks> [>|>> kamus.txt]','Menulis teks. > menimpa, >> menambah.'],publish:['publish','Hanya ada di server inti Menara Sembilan.'],poweroff:['poweroff','Mengakhiri malam ini.']};
+const CMD={
+help(){put('GNU bash, version 5.2.21(1)-release\nman <perintah> untuk cara pakai. Alat yang terpasang:\n');put('  '+Object.keys(MAN).join('  '))},
+man(c){const m=MAN[c];if(!m)return put(c?`No manual entry for ${c}`:'What manual page do you want?');put(`NAME\n       ${c}\n\nSYNOPSIS\n       ${m[0]}\n\nDESCRIPTION\n       ${m[1]}`)},
+clear(){out.textContent=''},history(){hist.slice(-30).forEach((h,i)=>put(String(Math.max(0,hist.length-30)+i+1).padStart(5)+'  '+h))},
+pwd(){put(cwd())},whoami(){put(R?R.u:S.n)},hostname(){put(R?slug(R.ip):'lumbung')},date(){put(new Date().toString().slice(0,33))},uname(){put('Linux '+(R?slug(R.ip):'lumbung')+' 6.8.0-49-generic x86_64 GNU/Linux')},
+id(){if(!R)return put(`uid=1000(${S.n}) gid=1000(${S.n}) groups=1000(${S.n}),27(sudo)`);if(lvl()===2)return put('uid=0(root) gid=0(root) groups=0(root)');const w=R.u==='www-data',n=w?33:1001,g=host().t?.g;put(`uid=${n}(${R.u}) gid=${n}(${R.u}) groups=${n}(${R.u})${g?`,${1100+hs(g)%90}(${g})`:''}${R.sudo?',27(sudo)':''}`)},
+groups(){put(lvl()===2?'root':grps().join(' '))},
+ip(){const a=R?R.ip:'10.0.2.15';put(`1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500\n    inet ${a}/24 brd ${a.replace(/\d+$/,'255')} scope global eth0`)},
+nmap(...a){if(bye())return selesai();const fl=a.filter(x=>x[0]==='-').join(' '),t=a.filter((x,i)=>x[0]!=='-'&&a[i-1]!=='-p').at(-1);if(!t)return put('Nmap 7.95 ( https://nmap.org )\nUsage: nmap [Scan Type(s)] [Options] {target specification}');
+ const hd=`Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-26 ${new Date().toTimeString().slice(0,5)} WITA`,lat=ip=>((hs(ip)%80+8)/1000).toFixed(3);
+ if(/\/\d+$/.test(t)){const net=t.split('/')[0].replace(/\d+$/,''),l=(R?[R.ip,...host().sees]:M().entry).filter(x=>x.startsWith(net));return job(3600,[hd],()=>{if(R){noise(4);if(!R)return;mark('kernel: [UFW AUDIT] port scan rhost=SRC')}l.forEach(ip=>{discover(ip);put(`Nmap scan report for ${fqdn(ip)} (${ip})\nHost is up (${lat(ip)}s latency).`)});put(`Nmap done: 256 IP addresses (${l.length} host${l.length===1?'':'s'} up) scanned in ${(2+l.length*.4).toFixed(2)} seconds`);save()})}
+ if(!reach(t)&&!(R&&R.ip===t))return job(2600,[hd],()=>put('Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) scanned in 3.05 seconds'));
+ const h=HOST[t],V=/-sV|-A/.test(fl),O=/-O|-A/.test(fl);job(V?4200:2200,[hd],()=>{if(R){noise(2);if(!R)return}discover(t);put(`Nmap scan report for ${fqdn(t)} (${t})\nHost is up (${lat(t)}s latency).`);
+  if(h.acl&&!st(t).fwok)put('All 1000 scanned ports on '+t+' are in ignored states.\nNot shown: 1000 filtered tcp ports (no-response)');
+  else{const p=[...h.svc.map(s=>[s.p,`${s.n} ${vs(s.v)}`]),[22,'OpenSSH 9.9p1']].sort((x,y)=>x[0]-y[0]);put(`Not shown: ${1000-p.length} closed tcp ports (conn-refused)`);put('PORT      STATE  SERVICE'+(V?'        VERSION':''));p.forEach(x=>put(`${(x[0]+'/tcp').padEnd(10)}open   ${V?(PORTS[x[0]]||'unknown').padEnd(15)+x[1]:PORTS[x[0]]||'unknown'}`));if(V&&!h.decoy)st(t).probed=true;if(O)put(`OS details: Linux 5.15 - 6.8\nUptime guess: ${h.up?h.up+'.'+hs(t)%900:'0.125'} days\nNetwork Distance: ${R?1:4} hops`)}
+  put(`\nNmap done: 1 IP address (1 host up) scanned in ${V?'8.41':'1.92'} seconds`);save()})},
+searchsploit(n){if(lokal('searchsploit'))return;const l=mods((n||'').toLowerCase());if(!l.length)return put('Exploits: No Results\nShellcodes: No Results');const L='-'.repeat(52);put(L+' '+'-'.repeat(12));put(' Exploit Title'.padEnd(52)+'|  Path');put(L+' '+'-'.repeat(12));l.forEach(m=>put(m.t.padEnd(52)+'| kbt/'+m.c.id.slice(4)));put(L+' '+'-'.repeat(12))},
+msfconsole(){if(lokal('msfconsole'))return;job(1800,['Metasploit tip: verify the target version before you run'],()=>{put(`\n       =[ metasploit v6.4 (basis modul KBT)              ]\n+ -- --=[ ${CVE.length} modul untuk sasaran di sekitar sini      ]\n`);mode='msf'})},
+theHarvester(...a){if(lokal('theHarvester'))return;const d=a[a.indexOf('-d')+1];if(!a.includes('-d')||!d)return put('usage: theHarvester [-h] -d DOMAIN');job(2600,['*******************************************************************','* theHarvester 4.8.0',`[*] Target: ${d}`,'[*] Searching public sources.'],()=>{if(d.toLowerCase()!==M().dom)return put('[*] No emails found.');put(`[*] Emails found: ${ORANG.length}\n----------------------`);ORANG.forEach(o=>put(`${o.u}@${d}`));put(`\n[*] LinkedIn Users found: ${ORANG.length}\n----------------------`);ORANG.forEach(o=>put(`${o.nama} - ${o.job}`))})},
+sherlock(u){if(lokal('sherlock'))return;if(!u)return put('usage: sherlock USERNAME');const o=ORANG.find(x=>x.u===u.toLowerCase());job(2600,[`[*] Checking username ${u} on:`,''],()=>{if(!o)return put('[*] Search completed with 0 results');['Kicau','Fotogram','Warga62'].forEach(s=>put(`[+] ${s}: https://${s.toLowerCase()}.example/${o.u}`));put('\n[*] Search completed with 3 results');if(!S.os.includes(o.u))S.os.push(o.u);save()})},
+ssh(a){if(bye())return selesai();const m=/^(?:([\w.-]+)@)?([\w.-]+)$/.exec(a||'');if(!m)return put('usage: ssh destination');const u=(m[1]||S.n).toLowerCase(),ip=HOST[m[2]]?m[2]:Object.keys(HOST).find(i=>slug(i)===m[2]||fqdn(i)===m[2])||m[2],h=HOST[ip];
+ if(!reach(ip)||(h.acl&&!st(ip).fwok))return job(2600,[],()=>put(`ssh: connect to host ${m[2]} port 22: Connection timed out`));
+ job(1000,[],()=>{if(!st(ip).kh){put(`Warning: Permanently added '${ip}' (ED25519) to the list of known hosts.`);st(ip).kh=1}
+  if(u==='root'&&st(ip).a===2&&!h.users.some(x=>x.a===2)){enter(ip,'root',2,`sshd[${pid()}]: Accepted publickey for root from SRC port ${prt()} ssh2`);return motd()}
+  let n=0;const coba=()=>tanya(`${u}@${ip}'s password: `,1,p=>{if(h.decoy){motd();put('');put('Garda Siber: terima kasih sudah mampir.','e');put(`Connection to ${ip} closed by remote host.`);st(ip).burn=true;save();return noise(35)}
+   const x=h.users.find(y=>y.u===u),ok=x&&x.pass===p.toLowerCase(),salah=()=>{if(R)mark(`sshd[${pid()}]: Failed password for ${u} from SRC port ${prt()} ssh2`,ip,R.ip);fail(8);if(!ask&&!(R===null&&!entry(ip))){if(++n<3){put('Permission denied, please try again.');coba()}else put(`${u}@${ip}: Permission denied (publickey,password).`)}};
+   const masuk=()=>{enter(ip,u,1,`sshd[${pid()}]: Accepted password for ${u} from SRC port ${prt()} ssh2`);R.sudo=x.a===2;motd()};
+   if(!ok)return salah();if(h.otp)return tanya('Verification code: ',0,k=>[otp(ip),otp(ip,-1)].includes(k.trim())?masuk():salah());masuk()});coba()})},
+scp(p,d){if(!R)return put('scp: jalankan dari host target, misalnya: scp /etc/hosts lumbung:');if(!p||!/^([\w.-]+@)?lumbung:/.test(d||''))return put('usage: scp source ... target');const o=open_('scp',p);if(!o)return;const sh=o.q==='/etc/shadow',n=sh?slug(R.ip)+'.shadow':o.q.split('/').pop();
+ job(1600,[],()=>{noise(sh?5:4);if(!R)return;put(`${n.padEnd(36)}100% ${String(o.f.t.length).padStart(5)}    48.2KB/s   00:00`);mark(`sshd[${pid()}]: subsystem request for sftp by ${R.u} from SRC`);if(!S.loot.some(x=>x.n===n&&x.m===S.mi))S.loot.push({n,t:o.f.t,m:S.mi,sh:sh?host().dump?.map(x=>x.u)||[]:null});
+  if(sh)host().dump?.forEach(x=>{if(!S.hash.some(y=>y.u===x.u&&y.m===S.mi))S.hash.push({u:x.u,h:x.hash,m:S.mi,p:''})});if(o.f.src?.ev&&!S.ev.includes(o.q))S.ev.push(o.q);save()})},
+john(...a){if(lokal('john'))return;const wl=a.find(x=>x.startsWith('--wordlist='))?.slice(11),fn=a.filter(x=>x[0]!=='-').pop(),show=a.includes('--show');if(!fn)return put('John the Ripper 1.9.0-jumbo-1\nUsage: john [OPTIONS] [PASSWORD-FILES]');const o=open_('john',fn);if(!o)return;const L=S.loot.find(x=>o.q.endsWith('/'+x.n)&&x.sh);if(!L)return put('No password hashes loaded (see FAQ)');const H=S.hash.filter(h=>L.sh.includes(h.u)&&h.m===S.mi);
+ if(show){H.filter(h=>h.p).forEach(h=>put(`${h.u}:${h.p}:20310:0:99999:7:::`));return put(`\n${H.filter(h=>h.p).length} password hashes cracked, ${H.filter(h=>!h.p).length} left`)}
+ if(!wl)return put('john: --wordlist=FILE diperlukan, daftar bawaan tidak terpasang');const wf=open_('fopen',wl);if(!wf)return;const w=[...new Set(wf.f.t.toLowerCase().split(/\s+/).filter(Boolean))],left=H.filter(h=>!h.p);if(!left.length)return put('No password hashes left to crack (see FAQ)');if(!w.length)return put('0 kandidat: berkas kamus kosong');
+ const all=new Set(w);if(a.some(x=>x.startsWith('--rules'))){const k=w.filter(x=>!/^\d+$/.test(x)),n=w.filter(x=>/^\d+$/.test(x)),b=[...k];k.forEach(x=>k.forEach(y=>x!==y&&b.push(x+y)));b.forEach(x=>{all.add(x);n.forEach(y=>{all.add(x+y);all.add(x+y.slice(-2))})})}
+ const al=[...all];job(Math.min(60000,2000+all.size*45)/S.gear.cpu/(S.gear.sandi?2.5:1),['Using default input encoding: UTF-8',`Loaded ${left.length} password hash${left.length>1?'es':''} (sha512crypt, crypt(3) $6$ [SHA512 256/256 AVX2 4x])`,'Cost 1 (iteration count) is 5000 for all loaded hashes',"Press 'q' or Ctrl-C to abort"],()=>{let g=0;left.forEach(h=>{const p=ORANG.find(x=>x.u===h.u)?.pass;if(p&&all.has(p)){h.p=p;g++;put(`${p.padEnd(17)}(${h.u})`,'c')}});put(`${g}g 0:00:00:${String(Math.min(59,2+Math.floor(all.size/40))).padStart(2,'0')} DONE ${all.size}p ${900*S.gear.cpu+hs(L.n)%300}c/s ${al[0]}..${al.at(-1)}\nSession completed.`);if(g)ding();S.jf=g?'':(left[0]?.u||'')+S.kamus.join(' ');if(!g)S.jl=left.map(h=>h.u);save()})},
+ls(...a){const fl=a.filter(x=>x[0]==='-').join(''),p=a.find(x=>x[0]!=='-'),f=FS(),d=norm(p);const long=fl.includes('l'),row=(n,x)=>`${x.pm} 1 ${x.own.padEnd(8)} ${x.gr.padEnd(8)} ${String((x.t||'').length).padStart(6)} Dec 25 ${String(8+hs(n)%14).padStart(2,'0')}:${10+hs(n)%49} ${n}`;
+ if(f[d])return put(long?row(p,f[d]):p);if(!isDir(d,f))return put(`ls: cannot access '${p}': No such file or directory`);if(R&&d==='/root'&&lvl()<2)return put(`ls: cannot open directory '${p||d}': Permission denied`);
+ const pre=d==='/'?'/':d+'/',ds=new Set(),fs=[];Object.keys(f).filter(k=>k.startsWith(pre)).forEach(k=>{const r=k.slice(pre.length),i=r.indexOf('/');i<0?fs.push(r):ds.add(r.slice(0,i))});if(R&&d==='/')['home','root','tmp'].forEach(x=>ds.add(x));if(!R&&d===home())ds.add('loot');
+ const D=[...ds].sort(),N=fs.sort();if(!long)return put([...D.map(x=>x+(fl.includes('F')?'/':'')),...N].sort().join('  ')||'');put('total '+(D.length+N.length)*4);D.forEach(x=>put(`drwx${x==='root'?'------':'r-xr-x'} 2 ${(R?'root':S.n).padEnd(8)} ${(R?'root':S.n).padEnd(8)}   4096 Dec 20 09:14 ${x}`));N.forEach(n=>put(row(n,f[pre+n])))},
+cd(p){const f=FS(),d=p?norm(p):R?(lvl()===2?'/root':'/'):home();if(f[d])return put(`bash: cd: ${p}: Not a directory`);if(!isDir(d,f))return put(`bash: cd: ${p}: No such file or directory`);if(d==='/root'&&lvl()<2&&R)return put(`bash: cd: ${p}: Permission denied`);if(R)R.cwd=d;else lcwd=d},
+cat(...a){const n=a.includes('-n'),ps=a.filter(x=>x[0]!=='-');if(!ps.length)return put('cat: butuh nama berkas');ps.forEach(p=>{const o=open_('cat',p);if(!o)return;const t=o.f.t;put(n?t.split('\n').map((l,i)=>String(i+1).padStart(6)+'  '+l).join('\n'):t);if(R&&!o.f.src?.k)note(o.q,t);if(R&&o.q==='/etc/shadow'){mark(`audit[${pid()}]: USER_ACCT read /etc/shadow uid=0 rhost=SRC`);noise(3)}})},
+grep(...a){const fl=a.filter(x=>/^-/.test(x)).join(''),r=a.filter(x=>!/^-/.test(x)),k=(r[0]||'').toLowerCase();if(!k)return put('Usage: grep [OPTION]... PATTERNS [FILE]...');if(!r[1]&&!/r/i.test(fl))return put('grep: butuh nama berkas, atau -r untuk semua');const f=FS(),d=norm(r[1]);let hit=Object.keys(f).filter(p=>p===d||(/r/i.test(fl)&&p.startsWith(d==='/'?'/':d+'/')));if(!hit.length)return put(`grep: ${r[1]}: No such file or directory`);
+ hit.forEach(p=>{if(!canR(f[p]))return put(`grep: ${p}: Permission denied`);if(f[p].src?.k)return;f[p].t.split('\n').forEach(l=>{if(l.toLowerCase().includes(k)!==/v/.test(fl))put((hit.length>1?p+':':'')+l)})})},
+find(...a){const f=FS(),d=norm(a[0]&&a[0][0]!=='-'?a[0]:''),n=a[a.indexOf('-name')+1],re=a.includes('-name')&&n?new RegExp('^'+n.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$'):null;Object.keys(f).sort().forEach(k=>{if((k===d||k.startsWith(d==='/'?'/':d+'/'))&&(!re||re.test(k.split('/').pop()))&&(!a.includes('-writable')||canW(f[k])))put(k)})},
+echo(...a){const i=a.findIndex(x=>x==='>'||x==='>>');if(i<0)return put(a.join(' ').replace('$SSH_CLIENT',R?`${R.src} ${prt()} 22`:''));const q=norm(a[i+1]);if(R)return put(`bash: ${a[i+1]}: Permission denied`);if(q!==home()+'/kamus.txt')return put('bash: hanya kamus.txt yang bisa ditulis di sini');const w=a.slice(0,i).join(' ').split(/\s+|\\n/).filter(Boolean);S.kamus=(a[i]==='>'?w:[...S.kamus,...w]).slice(0,200);save()},
+nano(p){if(!p)return put('nano: butuh nama berkas');const f=FS(),q=norm(p);if(!R){if(q!==home()+'/kamus.txt')return put('nano: hanya kamus.txt yang bisa disunting di sini');modal(`<h2>kamus.txt</h2><p>Satu kata atau angka per baris.</p><textarea id="ed" rows="10" spellcheck="false" autocapitalize="off" aria-label="Isi kamus.txt"></textarea><div class="b"><button class="btn main" data-x="simpan">Simpan</button><button class="btn" data-x="close">Batal</button></div>`);$('ed').value=S.kamus.join('\n');return $('ed').focus()}
+ const x=f[q];if(!x)return put(`nano: ${p}: No such file or directory`);if(!canW(x))return put(`[ Error writing ${q}: Permission denied ]`);const t=host().t?.t.find(y=>q===`/opt/scripts/${y.n}.sh`);if(!t)return put(`[ ${q} tidak diubah ]`);if(lvl()===2)return put('[ Kau sudah root, tidak ada yang perlu dititipkan ]');
+ put(`[ Wrote ${x.t.split('\n').length+1} lines ]`);job(5200,['Menunggu cron menjalankan skrip...'],()=>{mark(`CRON[${pid()}]: (${t.as}) CMD (${q}) modified by ${R.u} rhost=SRC`);if(t.as!=='root'){put(`Skrip berjalan sebagai ${t.as}. Tidak ada perubahan hak.`);return noise(10)}noise(5);if(!R)return;R.u='root';up(2);R.cwd='/root';ding();put('Sambungan balik diterima. Kunci SSH-mu tersimpan untuk root.','g');save()})},
+sudo(...a){if(!R)return put(`Matching Defaults entries for ${S.n} on lumbung: env_reset\nUser ${S.n} may run the following commands on lumbung:\n    (ALL : ALL) ALL`);if(lvl()===2)return a[0]&&a[0]!=='-l'&&a[0]!=='-i'?run1(a):put('User root may run the following commands: (ALL : ALL) ALL');if(R.u==='www-data')return put('sudo: a terminal is required to read the password');const x=host().users.find(y=>y.u===R.u);
+ tanya(`[sudo] password for ${R.u}: `,1,p=>{if(p.toLowerCase()!==x.pass){put('sudo: 1 incorrect password attempt');return noise(6)}if(!R.sudo){put(`${R.u} is not in the sudoers file.`+'\nThis incident has been reported to the administrator.');mark(`sudo: ${R.u} : user NOT in sudoers ; rhost=SRC`);return noise(6)}if(a[0]==='-l')return put(`User ${R.u} may run the following commands on ${slug(R.ip)}:\n    (ALL : ALL) ALL`);mark(`sudo: ${R.u} : TTY=pts/1 ; USER=root ; COMMAND=/bin/bash rhost=SRC`);R.u='root';up(2);R.cwd='/root';save()})},
+gpg(...a){const p=a.filter(x=>x[0]!=='-').pop();if(!a.some(x=>x==='-d'||x==='--decrypt')||!p)return put('usage: gpg -d file');if(!R)return put(`gpg: can't open '${p}': No such file or directory`);const o=open_('gpg',p);if(!o)return;const x=o.f.src;if(!x?.k)return put('gpg: no valid OpenPGP data found.');put('gpg: AES256.CFB encrypted data');tanya('Enter passphrase: ',1,k=>job(1000,['gpg: encrypted with 1 passphrase'],()=>{if(k.trim().toLowerCase()!==x.k){put('gpg: decryption failed: Bad session key');return noise(3)}put(x.t);S.dec[o.q]=1;note(o.q,x.t);ding();save()}))},
+w(){if(!R)return put(` ${new Date().toTimeString().slice(0,8)} up 3 days,  1 user\nUSER     TTY      FROM             IDLE   WHAT\n${S.n.padEnd(9)}tty1     -                0s     bash`);const f=phase(R.ip),on=f<ON;put(` ${new Date().toTimeString().slice(0,8)} up ${host().up} days,  2 users\nUSER     TTY      FROM             IDLE   WHAT\nadmin    pts/0    10.8.0.2         ${(on?'1s':Math.floor(f-ON)+'s').padEnd(7)}${on?['tail -f auth.log','htop'][hs(R.ip)%2]:'-bash'}\n${R.u.slice(0,8).padEnd(9)}pts/1    ${R.src.padEnd(17)}0s     w`)},
+ps(){if(!R)return put('    PID TTY          TIME CMD\n   1042 tty1     00:00:00 bash');put('USER         PID %CPU TTY      COMMAND\nroot           1  0.0 ?        /sbin/init\nroot         612  0.0 ?        /usr/sbin/sshd -D');(attack?attack.l:[[R.pid||(R.pid=pid()),R.src]]).forEach(x=>put(`${R.u.slice(0,8).padEnd(9)}${String(x[0]).padStart(7)}  0.1 pts/${x[0]%4}    -bash`))},
+ss(){if(!R)return put('State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process');put('State  Recv-Q Send-Q Local Address:Port      Peer Address:Port     Process');(attack?attack.l:[[R.pid||(R.pid=pid()),R.src]]).forEach(x=>put(`ESTAB  0      0      ${(R.ip+':22').padEnd(23)} ${(x[1]+':'+(40000+x[0])).padEnd(21)} users:(("bash",pid=${x[0]},fd=3))`))},
+kill(...a){const p=+a.filter(x=>x[0]!=='-').pop();if(!p)return put('kill: usage: kill [-s sigspec] pid');if(!attack||!attack.l.some(x=>x[0]===p))return put(p===R?.pid?'bash: kill: itu shell-mu sendiri':`bash: kill: (${p}) - No such process`);if(p===attack.pid){attack=null;put('Sisik terputus.','g');tone(700,.2,.06)}else{put('Kau mematikan salah satu sesimu sendiri.','e');noise(8)}},
+rm(...a){const p=a.filter(x=>x[0]!=='-').pop();if(!p)return put('rm: missing operand');const q=norm(p),f=FS()[q];if(!f)return put(`rm: cannot remove '${p}': No such file or directory`);if(!R){if(q===home()+'/kamus.txt'){S.kamus=[];return save()}return put(`rm: berkas di loot sebaiknya disimpan`)}if(lvl()<2)return put(`rm: cannot remove '${p}': Permission denied`);if(!f.src?.rm)return put(`rm: ${p}: berkas itu tidak merugikan siapa-siapa, biarkan saja`);
+ job(1500,[],()=>{noise(8);if(!R)return;mark(`audit[${pid()}]: unlink ${q} uid=0 rhost=SRC`);(st(R.ip).del=st(R.ip).del||[]).push(q);S.utang=true;S.trust+=15;ding();mail('Bu Ratmi','Telepon tidak berdering','Hari ini tidak ada yang menagih. Kami kira teleponnya rusak. Ternyata tetangga juga sama. Seluruh gang menangis dan tertawa bareng.');save()})},
+mysql(){if(!R)return put("ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/run/mysqld/mysqld.sock'");if(!host().acc)return nf('mysql');if(lvl()<2)return put(`ERROR 1698 (28000): Access denied for user '${R.u}'@'localhost'`);put(`Welcome to the MySQL monitor.  Commands end with ;\nServer version: 8.0.40\n`);mode='mysql'},
+pivot(...a){if(bye())return selesai();const s=a[a.indexOf('-s')+1],p=a[a.indexOf('-p')+1],ip=a.at(-1);if(a.length<5||!HOST[ip])return put('usage: pivot -s <subnet> -p <port> <ip>');if(!reach(ip))return put(`pivot: ${ip}: No route to host`);const h=HOST[ip];if(!h.acl||st(ip).fwok)return put(`pivot: ${ip} sudah terbuka dari sini`);
+ job(2400,[`pivot: relai di ${s}`,`pivot: menyambung ke ${ip}:${p}`],()=>{if(R)mark(`kernel: [UFW] connection attempt via ${s} rhost=SRC`,ip,R.ip);if(s===h.acl.w[0]&&+p===h.acl.w[1]){st(ip).fwok=true;save();ding();return put(`pivot: terowongan aktif ke ${ip}`,'g')}put('pivot: tidak ada balasan (timed out)');fail(8)})},
+scrub(...a){if(!R)return nf('scrub');if(lvl()<2)return put('scrub: /var/log/auth.log: Permission denied');const l=R.logs[R.ip]||[];if(a[0]==='--scan'){if(!S.gear.wipe)return put('scrub: modul --scan belum terpasang');return put('Barismu: '+(l.map((x,i)=>x.me?i+1:0).filter(Boolean).join(',')||'tidak ada'))}const i=[...new Set(a.join(',').split(',').filter(Boolean).map(x=>+x-1))];if(!i.length||i.some(x=>!l[x]))return put('usage: scrub <no>[,<no>...]');
+ job(1500,[],()=>{const bad=i.filter(x=>!l[x].me).length;R.logs[R.ip]=l.filter((_,k)=>!i.includes(k));put(`scrub: ${i.length} baris dihapus`);if(bad)noise(6*bad)})},
+publish(){if(!R||R.ip!=='198.51.100.99')return nf('publish');if(lvl()<2)return put('publish: Permission denied');if(S.akhir)return put('publish: sudah terkunci');job(9000,['Mengemas peta dana...','Mengirim ke 214 redaksi...','Mengirim ke pengadilan...','Mengambil alih layar kota...'],()=>{noise(18);if(!R)return;mark('publish: siaran massal rhost=SRC');S.akhir='publish';put('Selesai. Seluruh Kota Tirta sedang membacanya. Brankas terkunci.','h');save()})},
+exit(){if(!R)return put('logout\nIni komputermu sendiri. poweroff untuk mengakhiri malam.');if(attack)return put('bash: sesi ditahan oleh proses lain');
+ if(R.path.length){const o=R.ip;Object.assign(R,R.path.pop(),{pend:null});put(`logout\nConnection to ${o} closed.`);return hud()}
+ const ip=R.ip,l=R.loot,m=S.mi,left=jejak(),bad=Object.keys(R.took).filter(k=>HOST[R0(k)].acc[k][2]),good=Object.keys(R.took).some(k=>!bad.includes(k))||S.akhir==='publish';
+ for(const k in R.took)S.bal[k]=(S.bal[k]??HOST[R0(k)].acc[k][1])-R.took[k];S.cash+=l;S.total+=l;const h=Math.round(R.trace/10+Math.min(36,left*3));S.heat+=h;R=null;put(`logout\nConnection to ${ip} closed.`);if(l)put(rp(l)+' masuk ke kas Lumbung.','h');if(left)put(`${left} baris log milikmu tertinggal.`,'c');
+ bad.forEach(k=>{S.harm.push(k);S.trust-=20;mail('Nenek Sulur','Itu bukan uang mereka',`Kau mengambil dari ${k}. Itu uang orang biasa, {n}. Kabarnya sudah sampai ke kampung. Kita tidak menolong orang dengan merampok orang lain.`)});
+ if(good){S.rest=true;ding();put(`Operasi ${MISI[m].nama} selesai.`,'h');setTab('warga',true)}raid();save();render()},
+poweroff(){if(R)return put('poweroff: masih ada sesi terbuka ke '+R.ip);if(S.end)return ending();nextDay()}
+};
+CMD.logout=CMD.exit;CMD.who=CMD.w;CMD.netstat=CMD.ss;CMD.shutdown=CMD.poweroff;CMD.vim=CMD.vi=CMD.nano;CMD.theharvester=CMD.theHarvester;CMD.su=(...a)=>CMD.sudo('-i');CMD.ifconfig=CMD.ip;
+const selesai=()=>put('Operasi malam ini sudah selesai.','c');
+/* ---- msfconsole ---- */
+function MSF(line){const [c,...a]=line.split(/\s+/),x=c.toLowerCase(),m=msf.mod;
+ if(x==='exit'||x==='quit'){mode=null;return}if(x==='back'){msf.mod=null;return}if(x==='clear')return CMD.clear();
+ if(x==='help'||x==='?')return put('Core Commands: search use info options set check run back exit');
+ if(x==='search'){found=mods((a.at(-1)||'').replace(/^name:/,'').toLowerCase());if(!found.length)return put('[-] No results from search');put('\nMatching Modules\n================\n\n   #  Name'.padEnd(80)+'\n   -  ----');found.forEach((f,i)=>put(`   ${i}  ${f.path}\n        ${f.t}`));return put('')}
+ if(x==='use'){const f=/^\d+$/.test(a[0])?found[+a[0]]:CVE.flatMap(k=>mods(k.n)).find(k=>k.path===a[0]);if(!f)return put(`[-] Failed to load module: ${a[0]||''}`);msf.mod=f;return f.path.startsWith('exploit')?put('[*] No payload configured, defaulting to cmd/unix/generic'):0}
+ if(x==='set'){const k=(a[0]||'').toUpperCase();if(!['RHOSTS','RHOST','RPORT','LHOST','LPORT','PAYLOAD'].includes(k)||!a[1])return put('[-] Unknown datastore option');if(k.startsWith('RHOST'))msf.RHOSTS=a[1];if(k==='RPORT')msf.RPORT=a[1];return put(`${k} => ${a[1]}`)}
+ if(!['info','show','options','check','run','exploit'].includes(x))return put(`[-] Unknown command: ${c}. Run the help command for more details.`);
+ if(!m)return put('[-] No module selected');
+ if(x==='info')return put(`       Name: ${m.t}\n     Module: ${m.path}\n   Platform: Linux\n  Reference: ${m.c.id}\n\nAffected versions:\n  ${m.c.n} ${vs(m.c.a)} through ${vs(m.c.z)}`);
+ if(x==='options'||x==='show')return put(`\nModule options (${m.path}):\n\n   Name    Current Setting  Required\n   ----    ---------------  --------\n   RHOSTS  ${msf.RHOSTS.padEnd(16)} yes\n   RPORT   ${String(msf.RPORT).padEnd(16)} yes\n`);
+ if(bye())return selesai();if(!msf.RHOSTS||!msf.RPORT)return put('[-] Msf::OptionValidateError The following options failed to validate: '+[!msf.RHOSTS&&'RHOSTS',!msf.RPORT&&'RPORT'].filter(Boolean).join(', '));
+ const ip=msf.RHOSTS,h=HOST[ip],s=h?.svc.find(y=>y.p===+msf.RPORT),T=`${ip}:${msf.RPORT}`;
+ if(!reach(ip)||(h.acl&&!st(ip).fwok)||!s)return job(2600,[`[*] Started reverse TCP handler on 10.66.0.2:4444`],()=>put(`[-] ${T} - Exploit failed [unreachable]: Rex::ConnectionTimeout The connection timed out.\n[*] Exploit completed, but no session was created.`));
+ const hit=m.c.n===s.n&&s.v>=m.c.a&&s.v<=m.c.z;if(x==='check')return job(2000,[],()=>{put(hit?`[*] ${T} - The target appears to be vulnerable.`:`[*] ${T} - The target is not exploitable.`);fail(6)});
+ job(5400/(.6+.4*S.gear.cpu),['[*] Started reverse TCP handler on 10.66.0.2:4444',`[*] ${T} - Running automatic check`,...(hit?[`[+] ${T} - The target appears to be vulnerable.`,`[*] ${T} - Sending request`]:[])],()=>{
+  if(!hit){put(`[-] ${T} - Exploit aborted due to failure: not-vulnerable: The target is not exploitable.\n[*] Exploit completed, but no session was created.`);return fail(12)}
+  if(m.c.d==='layanan berhenti'){put(`[+] ${T} - Service is no longer responding\n[*] Auxiliary module execution completed`);put('Layanan mati, dan orang mereka pasti menyadarinya.','e');return fail(24)}
+  if(m.c.d==='baca banner'){put(`[+] ${T} - ${s.n} ${vs(s.v)} (Linux)\n[*] Auxiliary module execution completed`);return fail(6)}
+  mode=null;put(`[*] Command shell session 1 opened (10.66.0.2:4444 -> ${T})\n`);enter(ip,'www-data',1,`${s.n}[${pid()}]: malformed request from SRC, child spawned /bin/sh`)})}
+/* ---- mysql ---- */
+function SQL(line){const q=line.replace(/;\s*$/,'').trim(),l=q.toLowerCase(),a=host().acc;if(/^(exit|quit|\\q)$/.test(l)){mode=null;return put('Bye')}
+ if(l==='show databases')return tbl(['Database'],[['information_schema'],['keuangan']]);if(/^use /.test(l))return put('Database changed');if(l==='show tables')return tbl(['Tables_in_keuangan'],[['rekening']]);
+ if(/^(desc|describe) rekening$/.test(l))return tbl(['Field','Type','Null','Key'],[['kode','varchar(8)','NO','PRI'],['label','varchar(40)','NO',''],['saldo_juta','int','NO','']]);
+ if(/^show procedure status/.test(l))return tbl(['Db','Name','Parameter'],[['keuangan','transfer','kode, jumlah_juta'],...(host().ap?[['keuangan','setujui','user, sandi']]:[])]);
+ let m;if(m=/^select\s+(.+)\s+from\s+(?:keuangan\.)?rekening(?:\s+where\s+kode\s*=\s*['"]?([\w-]+)['"]?)?/.exec(l)){const c=m[1].trim()==='*'?['kode','label','saldo_juta']:m[1].split(',').map(x=>x.trim()),bad=c.find(x=>!['kode','label','saldo_juta'].includes(x));if(bad)return put(`ERROR 1054 (42S22): Unknown column '${bad}' in 'field list'`);const r=Object.keys(a).filter(k=>!m[2]||k.toLowerCase()===m[2]).map(k=>c.map(x=>({kode:k,label:a[k][0],saldo_juta:saldo(k)}[x])));return r.length?tbl(c,r):put('Empty set (0.00 sec)')}
+ if(/^select/.test(l))return put("ERROR 1146 (42S02): Table doesn't exist");if(/^(update|delete|insert|drop)/.test(l))return put('ERROR 1290 (HY000): Server ini hanya mengizinkan perubahan lewat prosedur');
+ if(m=/^call\s+(\w+)\s*\(\s*['"]?([^,'"]+)['"]?\s*,\s*['"]?([^'")]+)['"]?\s*\)$/i.exec(q)){const fn=m[1].toLowerCase();
+  if(fn==='transfer'){const id=m[2].trim().toUpperCase(),n=Math.floor(+m[3]);if(!a[id])return put(`ERROR 1644 (45000): kode '${m[2]}' tidak ada`);if(id==='NS-09'&&S.akhir==='publish')return put('ERROR 1644 (45000): brankas terkunci');if(!(n>0)||n>saldo(id))return put('ERROR 1644 (45000): jumlah tidak sah');if(host().ap){R.pend={id,n};mark(`mysqld[${pid()}]: CALL transfer('${id}') pending rhost=SRC`);return put('Query OK, status: MENUNGGU PERSETUJUAN')}return move(id,n)}
+  if(fn==='setujui'&&host().ap){const o=host().ap;if(!R.pend)return put('ERROR 1644 (45000): tidak ada transfer tertunda');if(m[2].trim().toLowerCase()!==o.u||m[3].trim().toLowerCase()!==o.pass){put('ERROR 1644 (45000): persetujuan ditolak');return noise(10)}const x=R.pend;R.pend=null;return move(x.id,x.n)}
+  return put(`ERROR 1305 (42000): PROCEDURE keuangan.${m[1]} does not exist`)}
+ put(`ERROR 1064 (42000): You have an error in your SQL syntax near '${q.slice(0,40)}'`)}
+const saldo=k=>(S.bal[k]??HOST[R0(k)].acc[k][1])-(R?.took[k]||0);
+const R0=k=>Object.keys(HOST).find(ip=>HOST[ip].acc?.[k]);
+function move(id,n){const t=host().acc[id][1];job(3200,[],()=>{noise(6+26*n/t);if(!R)return;mark(`mysqld[${pid()}]: CALL transfer('${id}') ok rhost=SRC`);R.took[id]=(R.took[id]||0)+n;R.loot+=n;S.taken[id]=1;put(`Query OK, 1 row affected (3.12 sec)`);if(id==='NS-09')S.akhir='drain';save()})}
+function sisik(){const near=R.src.replace(/\d+$/,x=>String((+x+10)%250+1)),me=R.pid||(R.pid=pid()),p=pid(),l=[[me,R.src],[p,near],[pid(),R.src]].sort((a,b)=>a[0]-b[0]);attack={pid:p,l,end:Date.now()+40000};put(`\nBroadcast message from sisik@${slug(R.ip)} (pts/3):\n\nketemu kamu. shell ini milikku sekarang.\n`,'e');tone(150,.5,.1,'sawtooth')}
+function caught(){if(!R)return;busy?.stop();noask();mode=null;const l=R.loot,ip=R.ip;if(R.took['NS-09'])S.akhir='';for(const k in R.took)delete S.taken[k];R=null;attack=null;S.heat+=25;S.caught++;tone(90,.9,.12,'sawtooth');put(`client_loop: send disconnect: Broken pipe\nConnection to ${ip} closed by remote host.`);put('TERLACAK oleh Garda Siber.'+(l?` ${rp(l)} yang belum aman hilang.`:''),'e');
+ Object.keys(HOST).forEach(i=>{const s=st(i);delete s.a;delete s.fwok});S.rot[S.mi]=(S.rot[S.mi]||0)+1;world();put('Aksesmu dicabut. Aturan firewall dan izin skrip mereka sudah berubah.','c');raid();save();render()}
+/* ---- pembaca baris ---- */
+const split=l=>(l.replace(/\s*2>\s*\/dev\/null/g,'').replace(/(>>?)/g,' $1 ').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.replace(/^(["'])(.*)\1$/,'$2'));
+function run1(t){let[c,...a]=t;if(c==='./publish')c='publish';if(!Object.hasOwn(CMD,c)){return nf(c)}return CMD[c](...a)}
+function run(line){
+ if(ask){const a=ask;noask();put(a.label+(a.hide?'':line));a.cb(line);render();return}
+ line=line.trim();const e=document.createElement('div'),pr=document.createElement('span');pr.className='pr';prompt(pr);e.append(pr,line);out.append(e);down();if(!line||busy)return;hist.push(line);hi=hist.length;
+ if(mode==='msf'){MSF(line);return render()}if(mode==='mysql'){SQL(line);return render()}
+ const parts=line.split('|').map(x=>x.trim());if(parts.length>1){cap=[];try{run1(split(parts[0]))}finally{let o=cap;cap=null;if(busy||ask){put('bash: perintah itu tidak bisa disalurkan lewat pipa');busy?.stop();noask()}else{for(const p of parts.slice(1)){const[c,...a]=split(p),n=+(a.join(' ').match(/\d+/)||[10])[0],k=(a.find(x=>x[0]!=='-')||'').toLowerCase();if(c==='grep')o=o.filter(l=>l.toLowerCase().includes(k)!==a.some(x=>/^-\w*v/.test(x)));else if(c==='head')o=o.slice(0,n);else if(c==='tail')o=o.slice(-n);else if(c==='sort')o=[...o].sort();else if(c==='wc')o=[String(o.length)];else{o=[`bash: ${c}: command not found`];break}}o.forEach(l=>put(l))}}return render()}
+ run1(split(line));render()}
+
+function raid(){if(S.heat<100)return;const l=Math.round(S.cash*(S.trust>=60?.25:.5));S.cash-=l;S.heat=45;for(const g of['relay','cpu'])if(S.gear[g]>(g==='cpu'?1:0)){S.gear[g]--;break}mail('Nenek Sulur','Mereka menggerebek rumah aman',`Inspektur Bara datang subuh tadi. Aku sempat lari, tapi ${rp(l)} dan sebagian alat tertinggal.\n\nKita pindah tempat. Lain kali bersihkan jejakmu, {n}.`);put('Rumah aman digerebek. Baca pesan dari Nenek Sulur.','e')}
+function nextDay(){
+ S.day++;S.heat=Math.max(0,S.heat-10-Math.min(15,Math.max(0,Math.round(S.trust/10))));
+ WARGA.forEach(w=>{if(S.born[w[0]]&&!S.aid[w[0]]&&due(w)<0){S.aid[w[0]]='late';S.trust-=6;mail(w[2],'Tidak apa-apa',`Bantuan untuk "${w[3]}" tidak datang tepat waktu. Kami mengerti, kamu tidak bisa menolong semua orang. Kami akan mencari jalan lain.`)}});
+ if(S.rest){if(S.mi===MISI.length-1){S.end=true;save();render();return ending()}S.mi++;S.rest=false;openMission();setTab('mail')}
+ msf={mod:null,RHOSTS:'',RPORT:''};out.textContent='';put(`Malam ${S.day}. Target: ${M().nama} (${M().jenis}).`,'h');put('Kau punya surat baru.');save();music();render()}
+function ending(){
+ const ok=WARGA.filter(w=>S.aid[w[0]]==='ok').length,pub=S.akhir==='publish';
+ const t=S.harm.length?'Lumbung yang retak':pub?'Fajar di Kota Tirta':'Hantu yang dermawan';
+ const a=pub?`Peta aliran dana dibaca di setiap warung kopi. ${S.sent.length>=3?'Bukti yang kau kirim ke Sari membuat kasusnya tak bisa dibantah. Empat direksi ditahan, dan pengadilan mengembalikan aset kepada para korban.':'Menara Sembilan menyewa pengacara terbaik. Beberapa kasus gugur karena buktinya kurang, tapi namanya tak pernah bersih lagi.'}`:'Kas kampung penuh, dan Menara Sembilan masih berdiri. Lampunya tetap menyala di seberang sungai, dan kau tahu mereka sedang mencari namamu.';
+ const b=S.harm.length?'Sebagian uangmu berasal dari orang yang sama susahnya. Tidak semua orang memaafkannya.':ok>=9?'Di Kampung Muara tidak ada yang tahu wajahmu, tapi setiap warung menyisihkan satu gelas kopi.':ok>=5?'Kampung Muara belum sembuh, tapi sudah berdiri.':'Kampung Muara masih menunggu. Uang yang tidak dibagikan tidak menyalakan lampu siapa pun.';
+ modal(`<h2>${t}</h2><p>${a}\n\n${b}</p><p><strong>${ok} dari ${WARGA.length}</strong> permintaan warga terpenuhi dalam ${S.day-1} malam.\nDibagikan ${rp(S.given)} dari ${rp(S.total)}. Terlacak ${S.caught} kali.</p><div class="b"><button class="btn" data-x="new">Main lagi dari awal</button><button class="btn" data-x="close">Lihat kampung</button></div>`)}
+
+/* ================= HINT: satu petunjuk kecil sesuai keadaan sekarang ================= */
+const ALUR=[
+[['map'],['in'],['root'],['login','203.0.113.22'],['login','203.0.113.22'],['uang','203.0.113.22'],['pulang']],
+[['fw'],['root'],['login','172.20.4.15'],['gpg','172.20.4.15','/audit/memo.gpg','Kuncinya nama kapal di /memo/lobi.txt, server gerbang.'],['login','172.20.4.99'],['uang','172.20.4.99'],['pulang']],
+[['root'],['login','192.168.30.18'],['ev','192.168.30.18','/uji/hasil-asli.csv'],['gpg','192.168.30.18','/surat/ke-direksi.gpg','Kuncinya nama anjing di /foto/keterangan.txt, server vendor.'],['login','192.168.30.90'],['uang','192.168.30.90'],['pulang']],
+[['root'],['login','192.0.2.17'],['ev','192.0.2.17','/setoran/pemerasan-nelayan.csv'],['gpg','192.0.2.17','/sisik/catatan.gpg','Kuncinya nama hewan yang berganti kulit.'],['login','192.0.2.40'],['uang','192.0.2.40'],['pulang']],
+[['root'],['login','198.51.100.44'],['ev','198.51.100.44','/peta/aliran-dana.txt'],['gpg','198.51.100.44','/kunci/inti.gpg','Kuncinya huruf depan empat perusahaan di silsilah.txt, urut dari yang tertua.'],['login','198.51.100.99'],['uang','198.51.100.99'],['pulang']]];
+function hint(f){
+ const E=M().entry[0],k=x=>`<code>${esc(x)}</code>`,ac=ip=>S.h[ip]?.a||0,via=ip=>Object.keys(HOST).find(i=>HOST[i].sees.includes(ip));
+ if(S.rest)return 'Kirim bukti di Pesan dan bagikan uang di Warga dulu.';
+ if(attack)return `${k('ss -tnp')} menampilkan dua asal berbeda. Asalmu ${k(R.src)}. Matikan PID yang lain dengan ${k('kill')}.`;
+ if(R&&R.trace>65)return `Pelacakan tinggi. Ketik ${k('exit')} sampai bar bertuliskan Offline. Aksesmu tetap tersimpan.`;
+ const [j,ip,path,ket]=ALUR[S.mi][f]||['pulang'];
+ const fw=t=>HOST[t].acl&&!st(t).fwok?`Baca ${k(R?`/var/backups/fw-${t}.rules`:`loot/fw-${t}.rules`)} dari atas. Cari subnet dan port yang lolos, lalu ${k(`pivot -s SUBNET -p PORT ${t}`)}.`:'';
+ const masuk=()=>{if(fw(E))return R?`Ketik ${k('exit')} dulu.`:fw(E);if(!S.h[E]?.probed)return `Mulai dengan ${k('nmap -sV '+E)}.`;if(ac(E)===2)return `Masuk lagi: ${k('ssh root@'+E)}.`;
+  if(mode==='msf'){if(!msf.mod)return `${k('search PRODUK')}, lalu ${k('use NOMOR')}. Rentang versinya harus mencakup versi target.`;if(msf.RHOSTS!==E)return k('set RHOSTS '+E);if(!HOST[E].svc.some(x=>x.n===msf.mod.c.n&&x.p===+msf.RPORT))return `${k('set RPORT PORT')}, port milik ${msf.mod.c.n} di hasil nmap.`;return `Periksa ${k('options')}, lalu ${k('run')}.`}
+  return `Coba ${k('searchsploit PRODUK')} untuk tiap nama di kolom VERSION. Pilih Remote Command Execution yang rentangnya pas, lalu buka ${k('msfconsole')}.`};
+ /* berdiri di server t; kosong kalau sudah di sana */
+ const ke=t=>{if(R?.ip===t)return '';if(!R)return masuk();const up=via(t);if(R.ip===up)return fw(t)||(ac(t)===2&&HOST[t].users[0]?.a!==2?`Masuk lagi: ${k('ssh root@'+t)}.`:'');if(up&&R.ip===via(up))return ke(up)||login(up);return `Kembali dulu dengan ${k('exit')}.`};
+ const root=t=>{const p=ke(t);if(p)return p;if(R?.ip!==t)return login(t);if(lvl()===2)return '';if(R.sudo)return `${k('sudo -i')} dengan sandi yang sama.`;return `Bandingkan ${k('find /opt/scripts -writable')} dengan ${k('cat /etc/crontab')}. Ambil skrip yang ada di keduanya dan dijalankan root, lalu ${k('nano')}.`};
+ const pecah=u=>{const d=Object.keys(HOST).find(i=>HOST[i].dump?.some(o=>o.u===u)),n=slug(d)+'.shadow';
+  if(!S.loot.some(x=>x.n===n&&x.m===S.mi))return root(d)||`Salin hash-nya: ${k('scp /etc/shadow lumbung:')}`;
+  if(R)return jejak()?`Hapus baris log-mu, lalu ${k('exit')}. Sandi dipecahkan di rumah.`:`Ketik ${k('exit')}. Sandi dipecahkan di rumah.`;
+  if(!S.os.includes(u))return `${k('sherlock '+u)}, lalu baca unggahannya di Intel.`;
+  const o=ORANG.find(x=>x.u===u),w=S.kamus.some(x=>[o.pet,o.anak,o.kota,o.klub].includes(x.toLowerCase()))?4:0,sama=!!S.jf&&S.jl?.includes(u)&&S.jf.endsWith(S.kamus.join(' '));if(w<4||sama)return `${sama?'Kamus tadi belum cocok. ':''}${k('nano kamus.txt')}: tulis nama dan tahun dari Intel. Tahun lahir anak = 2026 - umur. Tahun lahir orangnya = lulus SMA - 18.`;
+  return `${k('john --wordlist=kamus.txt --rules loot/'+n)}`};
+ const tahu=u=>!ORANG.some(o=>o.u===u)||S.hash.some(h=>h.m===S.mi&&h.u===u&&h.p);
+ function login(t){const u=HOST[t].users[0];if(!u)return masuk();if(!tahu(u.u))return pecah(u.u);const p=ke(t);if(p)return p;
+  if(R.ip===t)return lvl()<2&&R.sudo?`${k('sudo -i')} dengan sandi yang sama.`:'';
+  if(t==='192.0.2.17')return `User gudang. Sandinya disusun dari ${k('/kru/aturan.txt')} dan ${k('/manifes/desember.csv')}, yang kedua butuh root.`;
+  return `${k(`ssh ${u.u}@${t}`)}. ${ORANG.some(o=>o.u===u.u)?'Sandinya hasil john.':'Sandinya ada di berkas yang sudah kau buka, lihat Intel.'}${HOST[t].otp?` Kode OTP ada di ${k('/token')}, khusus root, berganti tiap 30 detik.`:''}`}
+ const isi={map:()=>`${k('nmap -sV '+E)} menampilkan layanan dan versinya.`,fw:()=>fw(E),in:masuk,root:()=>!R&&ac(E)<1?masuk():root(E),
+  login:()=>login(ip)||root(ip),
+  gpg:()=>ke(ip)||(R.ip!==ip?login(ip):`${k('gpg -d '+path)}. ${ket}`),
+  ev:()=>{const b=HOST[ip].fs[path];const p=b.r?root(ip):ke(ip)||(R.ip!==ip?login(ip):'');return p||k(`scp ${path} lumbung:`)},
+  uang:()=>{const h=HOST[ip],a=h.ap;if(a&&!tahu(a.u)&&!(S.mi===4&&mode==='mysql'))return (S.mi===4&&R?.ip===ip&&lvl()===2?`${k('publish')} bisa dijalankan sekarang. Untuk mengambil uang: `:'')+pecah(a.u);const p=root(ip);if(p)return p;if(R.pend)return `${k(`CALL setujui('${a.u}','SANDI');`)}`;if(mode!=='mysql')return `${S.mi===4?`${k('publish')}, atau ambil uangnya. `:''}Cek ${k('w')}, tunggu admin diam, lalu ${k('mysql')}.`;return `${k('SELECT * FROM rekening;')} lalu ${k("CALL transfer('KODE', JUMLAH);")}. Jangan ambil uang warga.`},
+  pulang:()=>{if(!R)return '';if(mode)return `Tutup mysql dengan ${k('exit')}.`;return (R.logs[R.ip]||[]).some(x=>x.me)?(lvl()===2?`${k('cat -n /var/log/auth.log')}, lalu ${k('scrub')} nomor baris yang memuat ${k(R.src)}, kecuali milik backup.`:`Butuh root untuk menghapus log. Kalau tidak, ${k('exit')}.`):`Log bersih. ${k('exit')}.`}};
+ return isi[j]()||''}
+
+/* ================= PANEL ================= */
+const APPS=[['term','Terminal','>_','#2a1a2e'],['net','Jaringan','IP','#2b6cb0'],['intel','Intel','ID','#2f8f83'],['mail','Pesan','@','#d7324a'],['warga','Warga','Kp','#b0572a'],['alat','Alat','Rp','#8a5a14'],['guide','Panduan','?','#5b4a86']];
+const duo=()=>innerWidth>=1080;let noteOn=false;
+function setTab(t,soft){if(t==='note'){noteOn=!noteOn;return render()}noteOn=false;if(duo()){if($('work').classList.contains('max'))$('btnMax').click();if(t==='term'){if(!soft)$('cmd').focus();return render()}}else if(soft&&t!=='term')return render();tab=t;render();if(!soft)$('panel').scrollTop=0;if(t==='term')$('cmd').focus()}
+function hud(){
+ $('sDay').textContent=S.day;$('sCash').textContent=rp(S.cash);$('sHeat').textContent=Math.min(100,S.heat)+'%';$('sTrust').textContent=S.trust;
+ const t=R?R.trace:0;$('tBar').style.width=t+'%';$('tPct').textContent=Math.floor(t)+'%';$('trace').className=t>65?'hot':'';
+ $('tLab').textContent=!R?'Offline':t>85?'Keluar sekarang':t>65?'Mereka hampir menemukanmu':'Pelacakan'+(R.loot?' +'+rp(R.loot):'');
+ if(!ask)prompt($('prompt'));$('ttl').textContent=mode==='msf'?'msfconsole':R?`${R.u}@${slug(R.ip)}: ${R.cwd}`:S.n+'@lumbung: '+cwd().replace(home(),'~');$('sClock').textContent=new Date().toTimeString().slice(0,5);$('game').classList.toggle('kelabu',S.aid.filter!=='ok')}
+let sceneKey='';
+function render(){if(!S)return;hud();
+ const k=JSON.stringify([S.aid,S.utang]);if(k!==sceneKey){sceneKey=k;$('scene').innerHTML=scene(S.aid,false,true)}
+ const D=duo();if(D&&tab==='term')tab='net';$('work').classList.toggle('solo',!D);$('term').classList.toggle('off',!D&&tab!=='term');$('side').classList.toggle('off',!D&&tab==='term');
+ const un=S.mail.filter(m=>!S.read.includes(m.id)).length,wn=WARGA.filter(w=>S.born[w[0]]&&!S.aid[w[0]]).length;
+ $('dock').innerHTML=APPS.map(([i,n,g,c])=>`<button data-t="${i}" aria-pressed="${i===tab||(D&&i==='term')}"><i style="background:${c}">${g}</i>${n}${i==='mail'&&un?`<em>${un}</em>`:i==='warga'&&wn?`<em>${wn}</em>`:''}</button>`).join('')+`<button class="only-s" data-t="note" aria-pressed="${noteOn}"><i style="background:#b98a00">!</i>Operasi</button>`;
+ const m=M(),f=m.langkah.findIndex(x=>!x[1](S));$('note').classList.toggle('show',noteOn);
+ $('note').innerHTML=S.end?'<h3>Selesai</h3><p>Ceritanya sudah tamat. Buka Menu untuk main lagi.</p>':`<small>Malam ${S.day}, ${m.jenis}</small><h3>${m.nama}</h3><p>${S.rest?'Operasi selesai. Bagikan hasilnya di Warga sebelum mengakhiri malam.':'Tarik uang yang tepat, lalu keluar tanpa terlacak.'}</p><ol>${m.langkah.map((x,i)=>x[1](S)?`<li class="ok">${x[0]}</li>`:i===f?`<li class="now">${x[0]}</li>`:'').join('')}</ol>${S.noHint?'':(h=>h?`<p class="hint"><b>Hint</b> ${h}</p>`:'')(hint(f))}<button class="hb" data-act="hint">${S.noHint?'Tampilkan hint':'Sembunyikan hint'}</button>${S.rest?'<button class="btn main" data-act="sleep">Akhiri malam ini</button>':''}`;
+ $('ttl2').textContent=APPS.find(a=>a[0]===tab)[1];
+ const P={net:pNet,intel:pIntel,mail:pMail,warga:pWarga,alat:pAlat,guide:pGuide}[tab];if(P)$('panel').innerHTML=P()}
+function pNet(){const m=M(),k=caps(),w=520;let g=`<circle cx="52" cy="70" r="25" fill="#ffd05c"/><text x="52" y="116" text-anchor="middle" fill="#d6efe6">Kamu</text>`;
+ const pos={0:[165,70],1:[300,70],2:[435,70],d:[300,170]},real=Object.keys(HOST).filter(i=>!HOST[i].decoy),all=Object.keys(HOST);let l='';
+ all.forEach((ip,i)=>{const dc=HOST[ip].decoy,ri=real.indexOf(ip),[x,y]=dc?pos.d:pos[ri],[px,py]=dc?pos[0]:ri?pos[ri-1]:[52,70],s=S.h[ip]||{},ac=s.a||0;if(!s.seen)return;l+=`<path d="M${px} ${py}L${x} ${y}" stroke="${ac?'#ffd05c':'#4d8c8c'}" stroke-width="${R?.ip===ip?6:3}" ${ac?'':'stroke-dasharray="7 6"'}/>`;
+  g+=`<g><rect x="${x-25}" y="${y-25}" width="50" height="50" rx="5" fill="${s.burn?'#ff4d4d':ac===2?'#ff7a59':ac?'#b98a5e':'#1d5a64'}" stroke="${R?.ip===ip?'#ffd05c':'none'}" stroke-width="5"/><path d="M${x-14} ${y-10}h28M${x-14} ${y}h28M${x-14} ${y+10}h16" stroke="${ac?'#0a2b33':'#d6efe6'}" stroke-width="4"/><text x="${x}" y="${y+46}" text-anchor="middle" fill="#d6efe6">${s.burn?'Umpan':'.'+ip.split('.')[3]+' '+HOST[ip].n.replace(/^(Server|Komputer|Portal|CV) /,'').split(' ')[0]}</text></g>`});
+ const ls=Object.keys(HOST).filter(ip=>S.h[ip]?.seen);
+ return `<h2>${m.nama}</h2><p>${m.dom}</p><svg id="net" viewBox="0 0 ${w} 232" role="img" aria-label="Peta jaringan target"><g fill="none">${l}</g>${g}${ls.length?'':'<text x="300" y="75" text-anchor="middle" fill="#b9a6bd">Belum ada host yang ditemukan.</text>'}</svg>
+ ${ls.length?`<dl>${ls.map(ip=>`<dt>${ip}</dt><dd>${HOST[ip].n}, ${S.h[ip].burn?'umpan':['belum ada akses','akses pengguna','akses root'][S.h[ip].a||0]}</dd>`).join('')}</dl>`:''}`}
+function pMail(){const e=S.ev.filter(x=>!S.sent.includes(x));return `<h2>Kotak masuk</h2>${e.length?`<div class="row"><h3>Bukti untuk Sari</h3><p>Tiap bukti yang terbit menurunkan kecurigaan 10 dan menaikkan kepercayaan 8.</p>${e.map(x=>`<button class="btn" data-act="send" data-id="${x}">Kirim ${x.split('/').pop()}</button> `).join('')}</div>`:''}`+S.mail.map(m=>`<details data-mail="${m.id}" ${openMail===m.id?'open':''}><summary class="${S.read.includes(m.id)?'':'new'}"><i>${esc(m.from)}</i><span>malam ${m.day}</span><b>${esc(m.sub)}</b></summary><p>${esc(m.body)}</p></details>`).join('')}
+let openMail=0;
+function pIntel(){const h=S.hash.filter(x=>x.m===S.mi),o=ORANG.filter(x=>S.os.includes(x.u)),n=S.notes.filter(x=>x.m===S.mi);return `<h2>Intel</h2><p>Semua yang kau kumpulkan tentang ${M().nama} tersimpan di sini, juga saat tidak tersambung.</p>
+<div class="row"><h3>Akun</h3>${h.length?`<dl>${h.map(x=>`<dt>${x.u}</dt><dd>${x.p?`<strong>${x.p}</strong>`:'belum terpecahkan, '+x.h}</dd>`).join('')}</dl>`:'<p>Belum ada hash. </p>'}</div>
+<div class="row"><h3>Orang</h3>${o.map(x=>`<p><strong>${x.nama}</strong>, ${x.job}</p>${x.post.map(p=>`<p class="m">${p}</p>`).join('')}`).join('')||'<p>Belum ada profil.</p>'}</div>
+<div class="row"><h3>Berkas yang sudah dibaca</h3>${n.map(x=>`<p><strong>${x.p}</strong>, ${x.h}</p><p class="m" style="white-space:pre-wrap">${esc(x.t)}</p>`).join('')||'<p>Belum ada.</p>'}</div>`}
+function pWarga(){const l=WARGA.filter(w=>S.born[w[0]]),o=l.filter(w=>!S.aid[w[0]]),d=l.filter(w=>S.aid[w[0]]);
+ return `<div class="kp">${scene(S.aid)}</div><h2>Warga Kampung Muara</h2><p>Kas Lumbung ${rp(S.cash)}, kepercayaan ${S.trust}. Dahulukan yang batas waktunya paling dekat.</p>${o.map(w=>`<div class="row"><h3>${w[3]}</h3><p class="m">${w[2]}, ${due(w)===0?'malam terakhir':'sisa '+due(w)+' malam'}</p><p>${w[4]}</p><button class="btn main" data-act="aid" data-id="${w[0]}" ${S.cash<w[5]?'disabled':''}>Beri ${rp(w[5])}</button></div>`).join('')||'<div class="row"><p>Tidak ada permintaan yang menunggu.</p></div>'}
+ ${d.map(w=>`<div class="row"><h3>${w[3]}</h3><p class="${S.aid[w[0]]==='ok'?'done':'late'}">${S.aid[w[0]]==='ok'?'Tertolong':'Terlambat'}</p>${S.aid[w[0]]==='ok'?`<p>"${w[7]}"<br><span class="m">${w[2]}</span></p>`:''}</div>`).join('')}`}
+function pAlat(){return `<h2>Alat</h2><p>Kas ${rp(S.cash)}, uang yang sama dengan bantuan warga.</p>${ALAT.map(([i,n,d,p,b])=>{const l=S.gear[i]-b,c=p[l];return `<div class="row"><h3>${n}${p.length>1?`, tingkat ${S.gear[i]}`:''}</h3><p>${d}</p>${c===undefined?'<p class="done">Sudah maksimal</p>':`<button class="btn" data-act="buy" data-id="${i}" ${S.cash<c||R?'disabled':''}>${p.length>1?'Tingkatkan':'Beli'} ${rp(c)}</button>`}</div>`}).join('')}`}
+function pGuide(){const x=(t,b)=>`<div class="row"><h3>${t}</h3><p>${b}</p></div>`;return `<h2>Panduan</h2><p>Perintahnya mengikuti alat yang dipakai di dunia nyata. Produk, celah, dan sasarannya rekaan. Di dalam terminal, man memberi cara pakai tiap alat.</p>
+${x('Versi dan celah','Sebuah celah hanya berlaku untuk rentang versi tertentu. Hanya Remote Command Execution yang memberimu shell. Denial of Service mematikan layanan dan membangunkan semua orang.')}
+${x('Aturan iptables','Aturan dibaca berurutan, dan yang pertama cocok menang. ACCEPT di bawah DROP yang mencakup hal sama tidak pernah tercapai. Kebijakan akhirnya DROP.')}
+${x('Cron dan izin berkas','Kolom keenam di /etc/crontab adalah akun yang menjalankan skrip. Izin -rwxrwxr-x dibagi tiga: pemilik, grup, lainnya. Bandingkan dengan grupmu.')}
+${x('Hash','/etc/shadow hanya bisa dibaca root. Salin ke komputermu dan pecahkan di sana, saat tidak ada sesi terbuka. Kamus terbaik berasal dari kehidupan pemilik akun.')}
+${x('Log','Tiap tindakan masuk ke /var/log/auth.log di host tempat itu terjadi. Akun backup rutin memakai jalur yang sama denganmu. Tiap barismu yang tertinggal menaikkan kecurigaan 3. Menghapus baris orang lain menaikkan pelacakan.')}
+${x('Pelacakan','Berjalan selama ada sesi terbuka. Saat admin tidak diam di w, tindakan berisik dihitung dua kali. Uang baru aman setelah sesi terakhir ditutup.')}
+${x('Kalau tertangkap','Uang yang dibawa hilang dan akses dicabut. Sandi yang sudah terpecahkan tetap berlaku. Kecurigaan 100% memicu penggerebekan.')}
+${x('Buatan sendiri','pivot, scrub, publish, serta prosedur transfer di basis data tidak ada di dunia nyata. Meretas sistem tanpa izin adalah tindak pidana. Untuk berlatih secara legal, pakai lab seperti TryHackMe atau Hack The Box.')}`}
+
+function act(a,id){
+ if(a==='sleep')return run('poweroff');if(a==='hint')S.noHint=!S.noHint;
+ if(a==='send'&&!S.sent.includes(id)){S.sent.push(id);S.heat=Math.max(0,S.heat-10);S.trust+=8;mail('Sari, Kabar Pesisir','Sudah tayang','Buktimu terbit pagi ini. Telepon redaksi tidak berhenti berdering, dan Garda Siber mendadak sibuk menjawab pertanyaan. Terima kasih, {n}.');ding()}
+ if(a==='aid'){const w=WARGA.find(x=>x[0]===id);if(S.aid[id]||S.cash<w[5])return;S.cash-=w[5];S.given+=w[5];S.aid[id]='ok';S.trust+=10;ding();ding()}
+ if(a==='buy'){const x=ALAT.find(y=>y[0]===id),c=x[3][S.gear[id]-x[4]];if(c===undefined||S.cash<c||R)return;S.cash-=c;S.gear[id]++;tone(440,.15)}
+ save();render()}
+
+/* ================= KEJADIAN ================= */
+let prevFocus=null;
+function modal(h){prevFocus=document.activeElement;$('card').innerHTML=h;$('ov').hidden=false;$('card').querySelector('button')?.focus()}
+function closeModal(){$('ov').hidden=true;prevFocus?.focus?.()}
+$('ov').addEventListener('click',e=>{const x=e.target.dataset.x;if(!x)return;if(x==='snd')setSound(!sound);if(x==='simpan'){S.kamus=$('ed').value.split(/\s+/).filter(Boolean).slice(0,200);save();render()}closeModal();if(x==='new'){R=null;busy?.stop();showTitle()}});
+$('ov').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){const b=[...$('card').querySelectorAll('button,textarea')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length]?.focus()}});
+$('btnMenu').onclick=()=>modal(`<h2>Jeda</h2><p>Permainan tersimpan otomatis di peramban ini. Sambungan yang sedang terbuka tidak ikut tersimpan.</p><div class="b"><button class="btn" data-x="close">Lanjut main</button><button class="btn" data-x="snd">${sound?'Matikan suara':'Hidupkan suara'}</button><button class="btn" data-x="new">Ke layar judul</button></div>`);
+$('btnSnd').onclick=()=>setSound(!sound);
+$('cmdf').onsubmit=e=>{e.preventDefault();if(busy)return;const v=$('cmd').value;$('cmd').value='';run(v)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),a=e.target.closest('[data-act]');if(t)setTab(t.dataset.t);else if(a)act(a.dataset.act,a.dataset.id)});
+$('panel').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s)return;e.preventDefault();const id=+s.parentNode.dataset.mail;openMail=openMail===id?0:id;if(!S.read.includes(id))S.read.push(id);save();render()});
+document.addEventListener('keydown',e=>{if(!e.ctrlKey||!S||$('game').hidden||!$('ov').hidden)return;if(e.key==='c'&&!String(getSelection())){if(busy){e.preventDefault();stopJob()}else if(document.activeElement===$('cmd')){e.preventDefault();if(ask){ask=null;$('cmd').classList.remove('hide')}put('^C');$('cmd').value='';render()}}if(e.key==='l'&&document.activeElement===$('cmd')){e.preventDefault();CMD.clear()}});
+scr.addEventListener('click',()=>{if(!String(getSelection()))$('cmd').focus({preventScroll:true})});
+$('btnMax').onclick=()=>{const m=$('work').classList.toggle('max');$('btnMax').textContent=m?'Kecilkan':'Perbesar';$('btnMax').setAttribute('aria-pressed',m);$('cmd').focus()};
+setInterval(()=>{if(S)$('sClock').textContent=new Date().toTimeString().slice(0,5)},5000);
+$('cmd').addEventListener('keydown',e=>{const i=$('cmd');tone(900+Math.random()*200,.015,.012,'square');
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));i.value=hist[hi]||''}
+ if(ask)return;if(e.key==='Tab'&&!e.shiftKey&&i.value.trim()){e.preventDefault();const p=i.value.split(' '),w=p.at(-1),pre=w.includes('/')?w.slice(0,w.lastIndexOf('/')+1):'',f=FS(),d=norm(pre||''),b=d==='/'?'/':d+'/';let o;if(mode==='msf')o=['search','use','info','options','set','RHOSTS','RPORT','check','run','back','exit'];else if(mode)o=[];else if(p.length===1)o=Object.keys(CMD);else{o=[...new Set(Object.keys(f).filter(k=>k.startsWith(b)).map(k=>{const r=k.slice(b.length),j=r.indexOf('/');return pre+(j<0?r:r.slice(0,j+1))}))];if(w.startsWith('--wordlist='))o=['--wordlist=kamus.txt']}const m=o.filter(x=>x.startsWith(w));if(m.length===1){p[p.length-1]=m[0];i.value=p.join(' ')+(m[0].endsWith('/')?'':' ')}else if(m.length)put(m.join('   '),'d')}});
+
+let last=Date.now();
+setInterval(()=>{const n=Date.now(),dt=Math.min(1,(n-last)/1000);last=n;if(!R||document.hidden||!$('ov').hidden||!$('title').hidden)return;
+ const b=R.trace;R.trace+=rate()*dt;if(b<65&&R.trace>=65){setTimeout(render);put('Peringatan: pelacak sudah dekat.','e');tone(330,.3,.08,'square')}if(b<85&&R.trace>=85){put('BAHAYA: exit sekarang atau kehilangan semuanya.','e');tone(260,.6,.1,'square')}
+ if(M().sisik&&!attack&&!busy&&R.hit<2&&R.trace>[25,55][R.hit]){R.hit++;sisik();setTimeout(render);if(!duo()&&tab!=='term')setTab('term');}
+ if(attack&&n>attack.end){attack=null;put('Sisik merebut sebagian shell-mu. Pelacakan melonjak.','e');noise(22);if(!R)return}
+ if(R.trace>=100){R.trace=100;caught()}else hud()},250);
+
+function begin(s,isNew){S=s;if(!S.end||S.mi<5)world();R=null;attack=null;busy?.stop();sceneKey='';$('title').hidden=true;$('game').hidden=false;out.textContent='';tab=isNew?'mail':duo()?'net':'term';noteOn=false;
+ if(isNew){openMission();openMail=1;S.read.push(1);save()}
+ noask();mode=null;lcwd='';msf={mod:null,RHOSTS:'',RPORT:''};job(isNew?2400:1200,['LumbungOS 6.2 lumbung tty1','','[  OK  ] Mounted /home (LUKS)','[  OK  ] Started tor.service','[  OK  ] Reached target Network','[  OK  ] Reached target Multi-User System',''],()=>put('You have new mail.'));render();music();if(duo())$('cmd').focus()}
+function showTitle(){const s=load();$('title').hidden=false;$('game').hidden=true;$('btnCont').hidden=!s;if(s){$('btnCont').textContent=`Lanjutkan malam ${s.day}`;$('handle').value=s.n}}
+$('startform').onsubmit=e=>{e.preventDefault();setSound(true);begin(fresh($('handle').value.trim().replace(/\s+/g,'-')||'jagat'),true)};
+$('btnCont').onclick=()=>{const s=load();if(s){setSound(true);begin(s)}};
+addEventListener('resize',()=>{if(S&&!$('game').hidden)render()});
+$('art0').innerHTML=scene({},true);showTitle();
+window.claude?.hot?.snapshot?.(()=>({S,play:!$('game').hidden}));
+{const go=d=>{if(d?.S&&d.play)begin(d.S)};window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data)}
+</script>
+</body>
+</html>
